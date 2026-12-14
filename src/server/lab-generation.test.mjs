@@ -98,3 +98,20 @@ it('does not advertise remaining retries for restored failed packs or explicitly
     assert.doesNotMatch(pack.lastError, /attempts remaining|retry within/);
   }
 });
+
+it('uses public topic context and carries screening feedback into the next request', async () => {
+  const config = { ...defaultLabConfig, topicMode: 'categories', categories: ['mathematics'] };
+  const privateBank = [{ question: 'Private text from another player' }];
+  const generated = { ...labCandidates[0], category: 'mathematics' };
+  const first = await advanceGeneration(config, initial(), privateBank, async () =>
+    ({ candidates: [generated, generated], model: 'test/model' }));
+  let request;
+  await advanceGeneration(config, first, privateBank, async options => {
+    request = options;
+    return { candidates: [], model: 'test/model' };
+  });
+  assert.deepEqual(request.screeningFeedback, { DUPLICATE_QUESTION: 1 });
+  assert.equal(request.count, 4);
+  assert.ok(request.avoid.length > 0 && request.avoid.length <= 8);
+  assert.ok(!JSON.stringify(request).includes(privateBank[0].question));
+});

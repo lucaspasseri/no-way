@@ -1,3 +1,4 @@
+import seedQuestions from '../../db/seed/questions.json' with { type: 'json' };
 import { createLabTrace } from '../lib/openrouter-tracing.mjs';
 import { localizationDuplicateTexts } from './question-localization.mjs';
 import { parseNumber } from '../i18n/config.mjs';
@@ -72,14 +73,17 @@ export async function advanceGeneration(config, data, existing, generate = gener
     batchNumber, attemptNumber: data.attempts + 1, requestedCount,
     locale: config.locale, unitSystem: config.unitSystem }, tracing?.options);
   try {
+    // Public seed text is safe to share. Other players' packs stay in local screening.
+    const relevant = seedQuestions.filter(row => row.status === 'curated'
+      && (config.topicMode !== 'categories' || config.categories.includes(row.category)));
+    const avoid = Array.from({ length: Math.min(8, relevant.length) }, (_, index) =>
+      relevant[(data.attempts * 8 + index) % relevant.length].question);
     const parameters = { count: requestedCount, trace,
       preferences: { topic: config.topicMode === 'custom' ? config.topic : config.topicMode === 'surprise' ? 'surprise me' : '',
         categories: config.topicMode === 'categories' ? config.categories : [], difficulty: config.difficulty,
         locale: config.locale ?? 'en', unitSystem: config.unitSystem ?? 'original',
         knowledge: config.knowledge, challenge: config.knowledge === 'custom' ? config.challenge : '' },
-      // Only repeat already-generated pack text to the provider. The full bank
-      // and other private packs stay local and are still screened below.
-      existing: next.questions, timeoutMs: 20000, allowPartial: true };
+      existing: next.questions, avoid, screeningFeedback: data.lastBatch?.reasons, timeoutMs: 20000, allowPartial: true };
     let batch;
     if (recovery) {
       next.discovery = null;
@@ -116,7 +120,7 @@ export async function advanceGeneration(config, data, existing, generate = gener
     trace?.validated({ received: batch.candidates.length, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons });
     next.models = trace.publicModels();
     next.lastBatch = { batchNumber, attemptNumber: next.attempts, received: batch.candidates.length,
-      accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore };
+      accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons };
     next.errorDetails = next.rejected > rejectedBefore ? trace.publicDetails('QUESTIONS_REJECTED') : null;
     if (next.errorDetails) next.errorDetails.validation = { received: next.lastBatch.received, accepted: next.lastBatch.accepted, rejected: next.lastBatch.rejected };
     next.lastError = null;
