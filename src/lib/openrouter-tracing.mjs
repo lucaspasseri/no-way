@@ -122,6 +122,7 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
           validation: { received: null, accepted: null, rejected: null, reasons: {} },
           routing: { confirmedAttempts: [], successfulModel: null, information: 'unknown' },
         };
+        if (configuration.verifiedFree && recovery) recovery.steps.push({ action: 'request', model: actualModels[0], attemptNumber: currentAttempt });
         records.push(record);
         checkpoint(record);
         // This is the only modification to the SDK's outgoing request.
@@ -145,6 +146,12 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
               : error?.code === 'rate_limit_exceeded' || metadata.error_type === 'rate_limit_exceeded' ? 429 : response.status;
             const rate = rateLimitInfo(effectiveStatus, metadata, record.http.headers, Date.parse(record.http.headersAt));
             record.effectiveStatus = effectiveStatus;
+            const message = typeof error?.message === 'string' ? error.message.toLowerCase() : '';
+            const requested = configuration.models[0]?.toLowerCase();
+            if ([400,404,422].includes(effectiveStatus) && requested && configuration.models.length === 1) {
+              if (/^(?:the )?free variant of this model is (?:no longer available|unavailable)\.?$/.test(message) || message.includes(requested) && (/no endpoints found for|no longer available|model (?:is )?unavailable|free variant.*unavailable|has been discontinued/.test(message))) record.modelFailure = 'model_unavailable';
+              else if (message === 'reasoning is mandatory for this endpoint and cannot be disabled.' || /^no endpoints found that support (?:the requested parameters|structured outputs|response_format)/.test(message)) record.modelFailure = 'unsupported_parameters';
+            }
             record.rateLimit = rate;
             record.response = { id: typeof body?.id === 'string' ? redactText(body.id, secrets) : null,
               generationId: [body?.id, body?.generation_id, body?.openrouter_metadata?.generation_id, record.http.headers['x-generation-id']].find(value => typeof value === 'string' && /^gen-[A-Za-z0-9-]{1,124}$/.test(value)) ?? null,
@@ -265,9 +272,9 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
         routing: { confirmedAttempts: [], successfulModel: null, information: 'unknown' }, recovery };
     },
     recoveryEvidence() {
-      const record = last();
-      return { effectiveStatus: record?.effectiveStatus ?? record?.http?.status, rateLimit: record?.rateLimit,
-        hasHTTP: Boolean(record?.http), transportCode: record?.error?.code, stage: record?.error?.stage };
+      const record = last()?.attemptNumber === currentAttempt ? last() : null;
+      return { dispatched: Boolean(record), effectiveStatus: record?.effectiveStatus ?? record?.http?.status, rateLimit: record?.rateLimit,
+        durationMs: record?.durationMs, modelFailure: record?.modelFailure, hasHTTP: Boolean(record?.http), transportCode: record?.error?.code, stage: record?.error?.stage };
     },
     publicDetails(code) { return publicDiagnostics(aggregate(), code); },
     publicModels() { return publicModels(aggregate()); },

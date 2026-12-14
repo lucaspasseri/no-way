@@ -1,3 +1,4 @@
+import { freeProvider, inputCapacity } from '../src/server/free-model-registry.mjs';
 // Node-only smoke test. Credentials are read at request time and never logged.
 import { pathToFileURL } from 'node:url';
 import { HTTPClient } from '@openrouter/sdk/lib/http.js';
@@ -70,7 +71,7 @@ export function selectedModels({ model, models } = {}) {
 /** One bounded SDK request. OpenRouter routes the ordered list; no client retry loop.
  * @param {{ model?: string, models?: string[], prompt?: string, responseSchema?: object, maxOutputTokens?: number, timeoutMs?: number }} options
  */
-export async function requestOpenRouter({ model, models, prompt = DEFAULT_PROMPT, responseSchema, maxOutputTokens = 128, timeoutMs = 30000, trace, signal } = {}) {
+export async function requestOpenRouter({ model, models, selection, prompt = DEFAULT_PROMPT, responseSchema, maxOutputTokens = 128, timeoutMs = 30000, trace, signal } = {}) {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) {
     throw new OpenRouterRequestError('OPENROUTER_API_KEY is not set. Create a key at https://openrouter.ai/keys and add it to .env or your server environment.', 'AI_NOT_CONFIGURED');
@@ -86,12 +87,26 @@ export async function requestOpenRouter({ model, models, prompt = DEFAULT_PROMPT
   const timeout = AbortSignal.timeout(timeoutMs);
   const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
+    const provider = selection ? freeProvider(selection, model, inputCapacity({ prompt, responseSchema }), maxOutputTokens) : null;
+    const tracedFetch = trace?.transport({ models: routingModels, timeoutMs, maxOutputTokens, responseSchema, verifiedFree: Boolean(provider) });
+    const transport = provider ? async request => {
+      // Verify the serialized SDK payload before handing credentials or input to the network.
+      const body = await request.clone().json();
+      const guard = body.provider;
+      if (selection.expires <= Date.now() || body.model !== model || body.models !== undefined
+        || guard?.allow_fallbacks !== false || guard.require_parameters !== true
+        || guard.only?.length !== 1 || guard.only[0] !== provider.only[0]
+        || !['prompt','completion','request'].every(key => guard.max_price?.[key] === '0')) {
+        throw new OpenRouterRequestError('Free endpoint restrictions could not be verified.', 'AI_NO_FREE_MODEL');
+      }
+      return (tracedFetch ?? globalThis.fetch)(request);
+    } : tracedFetch;
     const client = new OpenRouter({
       apiKey,
       serverURL: 'https://openrouter.ai/api/v1',
       timeoutMs,
       retryConfig: { strategy: 'none' },
-      ...(trace && { httpClient: new HTTPClient({ fetcher: trace.transport({ models: routingModels, timeoutMs, maxOutputTokens, responseSchema }) }) }),
+      ...(transport && { httpClient: new HTTPClient({ fetcher: transport }) }),
     });
     response = await client.responses.send({
       responsesRequest: {
@@ -99,7 +114,7 @@ export async function requestOpenRouter({ model, models, prompt = DEFAULT_PROMPT
         input: prompt,
         maxOutputTokens,
         ...(responseSchema && { text: { format: { type: 'json_schema', name: 'question_candidates', strict: true, schema: responseSchema } },
-          provider: { requireParameters: true } }),
+          provider: provider ?? { requireParameters: true } }),
         reasoning: { effort: 'none' },
         stream: false,
         store: false,
@@ -118,7 +133,7 @@ export async function requestOpenRouter({ model, models, prompt = DEFAULT_PROMPT
       .map(part => part.text)
       .join('');
     if (!text.trim()) throw new OpenRouterRequestError('OpenRouter returned no text. Try a different model or prompt.', 'AI_EMPTY_RESPONSE');
-    if (!response.model?.trim() && routingModels.length > 1) {
+    if (!response.model?.trim() && (selection || routingModels.length > 1)) {
       throw new OpenRouterRequestError('OpenRouter did not identify the model used for this response.', 'AI_INVALID_RESPONSE');
     }
     return { model: response.model || routingModels[0], text };

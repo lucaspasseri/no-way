@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { cp, symlink } from 'node:fs/promises';
+import { cp, symlink, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
@@ -37,7 +37,9 @@ export async function startIsolatedPreview({ port = 0, quiet = false } = {}) {
   try {
     await seedQuestions(db.pool);
     const root = resolve('.');
-    for (const name of ['src', 'db', 'scripts', 'tests', 'public']) await cp(join(root, name), join(app, name), { recursive: true });
+    const directories = ['src', 'db', 'scripts', 'tests'];
+    if (await stat(join(root, 'public'), { throwIfNoEntry: false })) directories.push('public');
+    for (const name of directories) await cp(join(root, name), join(app, name), { recursive: true });
     for (const name of ['package.json', 'next.config.mjs', 'jsconfig.json']) await cp(join(root, name), join(app, name));
     await symlink(join(root, 'node_modules'), join(app, 'node_modules'), 'dir');
     if (!port) {

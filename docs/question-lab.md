@@ -17,25 +17,7 @@ are reused. No new provider or dependency is required. The configured model must
 support [structured output through the Responses API](https://openrouter.ai/docs/guides/features/structured-outputs). Free model/provider capacity
 can vary; unsupported or unavailable upstreams produce a recoverable failure.
 
-The default model order is Particle-1 → NVIDIA Nemotron 3.5 Super VL,
-both using their `:free` endpoints. `OPENROUTER_MODEL` changes the primary;
-`OPENROUTER_FALLBACK_MODELS` replaces the default backup with up to two ordered
-backups. Set it empty to disable backups. Lists are validated, deduplicated, and
-limited to three total models. Explicit operator `--model` overrides remain pinned to that one model.
-All configured endpoints must support the same schema and `reasoning.effort=none`.
-
-Operator tooling retains OpenRouter's native `models` routing. The Lab pins each
-request to one approved model and coordinates retries/alternatives under one
-recovery deadline and the original pack attempt budget. Uncertain local timeouts
-and invalid content do not trigger provider recovery. Invalid model/settings
-errors fail fast. Question provenance
-records the model actually returned by OpenRouter. Defaults stay free; adding paid
-IDs explicitly in server configuration can incur their published charges.
-
-Live verification confirmed NVIDIA can return two structurally accepted questions
-and that the gateway selects it when a provider filter excludes the primary's
-endpoint. These checks establish routing and schema compatibility, not factual
-verification of generated answers.
+The Lab discovers eligible free endpoints and uses the two model environment settings as optional preferences. Each inference call pins a verified endpoint with zero price ceilings. The [routing guide](ai-lab-recovery.md) describes selection, limits, traces and local verification.
 
 For an existing compatible database, install only the additive temporary-pack
 table and its indexes:
@@ -112,7 +94,7 @@ provider error text, SQL, credentials, and stacks never enter the report or its
 copyable support summary. A reference UUID correlates with operator-only traces.
 No new trace store or public trace endpoint is introduced.
 
-Configured fallbacks are displayed in priority order and are never called
+Eligible free alternatives are displayed in priority order and are never called
 attempts without explicit routing evidence. A completed response confirms only
 its answering model. Zero reported attempts plus every available endpoint marked
 `selected=false` confirms rejection before selection. Without that evidence,
@@ -122,8 +104,7 @@ Known free-model daily exhaustion blocks other free models immediately. Cooldown
 are independently committed in the private operational table, coordinated across
 instances sharing a credential, and survive pack rollback/expiry. Skips consume no
 attempts. Optional trace-write failures cannot disable this guard. In-flight calls
-may still finish. Only explicitly configured, unaffected models are eligible
-alternatives; no model is introduced automatically.
+may still finish. Fallback can use any verified free model outside the affected bucket. An account-wide free quota blocks the entire eligible pool.
 
 The guard respects supplied reset/retry timestamps and reliable scopes. Missing
 provider times remain unknown, with a bounded local safety wait labeled as
@@ -277,15 +258,7 @@ quickly but leave the JSON body unfinished until the local deadline. A synthetic
 two-question diagnostic also exceeded 45 seconds, while a shorter one-question
 structured request succeeded. A valid key and advertised structured-output support
 therefore do not guarantee that a batch completes at the endpoint's current speed.
-Increasing the deadline alone is not a reliable fix. No model is silently replaced
-and no paid fallback is enabled; the game host can select a responsive compatible
-model using the existing `OPENROUTER_MODEL` setting.
-
-The default is now `particle-ai/particle-1:free`. Its free endpoint supports the
-current structured-output request and completed a live ten-question Pokémon pack
-in about 17 seconds across seven bounded calls, replacing four screened-out
-candidates. Each call finished within the lab's 20-second deadline. Model
-availability and free-tier rate limits still apply.
+Hosts can prioritize a responsive compatible model with `OPENROUTER_MODEL`. The registry rechecks endpoint eligibility as availability changes.
 
 `lastErrorCode=AI_TIMEOUT` distinguishes these failures from credential, credit,
 rate-limit, and schema failures. Zero accepted and zero rejected means there were

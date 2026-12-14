@@ -211,3 +211,57 @@ it('bounds configuration, jitter, and sanitized recovery summaries',()=>{
   assert.doesNotMatch(JSON.stringify(summary),/private|authorization|secret/);
   assert.equal(recoveryFailure({effectiveStatus:503},'AI_UNAVAILABLE',primary,Date.now(),recoveryConfig({})).retry,true);
 });
+
+it('cools a discontinued selection and requests the next model', async t => {
+  const runResult = await run(t, (model, call) => call === 1
+    ? Response.json({ error: { code: 404, message: 'No endpoints found for ' + model } }, { status: 404 })
+    : success(model));
+  assert.equal(runResult.result.batch.model, fallback);
+  assert.equal(runResult.cooldowns.rows[0].reason, 'model_unavailable');
+});
+it('keeps unrelated HTTP 404 terminal', async t => {
+  const runResult = await run(t, () => httpError(404));
+  assert.equal(runResult.fetch.mock.callCount(), 1);
+  assert.equal(runResult.cooldowns.rows.length, 0);
+});
+it('moves past multiple model-specific failures within one shared budget', async t => {
+  const third = 'test/third';
+  const { result, cooldowns } = await run(t, (model, call) => call === 3 ? success(model)
+    : Response.json({error:{code:400,message:call === 1 ? 'The free variant of this model is no longer available.'
+      : 'Reasoning is mandatory for this endpoint and cannot be disabled.'}}, {status:400}), {models:[primary,fallback,third]});
+  assert.equal(result.batch.model,third);
+  assert.deepEqual(cooldowns.rows.map(r=>r.reason),['model_unavailable','unsupported_parameters']);
+});
+
+it('dispatches only the verified endpoint with serialized zero ceilings and retains the existing pack', async t => {
+  const { createFreeRegistry } = await import('./free-model-registry.mjs');
+  const pricing = {prompt:'0',completion:'0'}, supported_parameters = ['reasoning','structured_outputs','response_format','max_tokens'];
+  const model = {id:primary,pricing,supported_parameters,architecture:{input_modalities:['text'],output_modalities:['text']}};
+  const registry = createFreeRegistry({fetcher:async url => Response.json({data:url.endsWith('/models') ? [model]
+    : {id:primary,endpoints:[{ model_id:primary, pricing, supported_parameters, status:0, tag:'fixture', context_length:50000, max_completion_tokens:8000 }]}})});
+  const dispatch = t.mock.method(globalThis,'fetch',async request=>{
+    const body = await request.json();
+    assert.equal(body.model,primary);assert.equal(body.models,undefined);
+    assert.deepEqual(body.provider,{only:['fixture'],allow_fallbacks:false,require_parameters:true,max_price:{prompt:'0',completion:'0',request:'0'}});
+    const candidates = labCandidates.slice(0,2).map(item => ({ ...item, locale:'en', measurement:null }));
+    return Response.json(openrouterResponse(JSON.stringify({ candidates }), { model:primary }));
+  });
+  const initial = { questions:[labCandidates[0]], attempts:1, rejected:0, status:'generating', reports:[] };
+  const tracing = { options:{persist:async()=>{}}, recovery:{registry,cooldowns:memoryCooldowns()} };
+  const pack = await advanceGeneration(defaultLabConfig,initial,[],undefined,tracing);
+  assert.equal(dispatch.mock.callCount(),1);assert.equal(pack.attempts,2);
+  assert.deepEqual(pack.questions[0],initial.questions[0]);assert.equal(pack.questions.length,2);
+  assert.equal(pack.rejected,1);assert.equal(pack.questions[1].verification,'unverified');
+  assert.deepEqual(pack.discovery.confirmed,[primary]);
+  registry.invalidate(primary);
+  const stopped = await advanceGeneration(defaultLabConfig,pack,[],undefined,tracing);
+  assert.equal(stopped.lastErrorCode,'AI_NO_FREE_MODEL');assert.equal(stopped.status,'partial');
+  assert.equal(stopped.attempts,2);assert.deepEqual(stopped.questions,pack.questions);assert.equal(dispatch.mock.callCount(),1);
+});
+
+it('blocks an account quota for unsuffixed free models', async t => {
+  const cooldowns = memoryCooldowns();
+  cooldowns.rows.push({scope:'free_models',until:new Date(Date.now()+60000).toISOString(),details:publicDiagnostics(null,'AI_RATE_LIMIT')});
+  const outcome = await run(t,()=>assert.fail(),{models:['test/zero'],cooldowns});
+  assert.equal(outcome.fetch.mock.callCount(),0);assert.equal(outcome.error.recoveryCalls,0);
+});

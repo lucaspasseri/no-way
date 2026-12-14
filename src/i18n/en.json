@@ -401,5 +401,22 @@
   "Back to main game": "Back to main game",
   "Batch navigation": "Batch navigation",
   "{played} of {total} available questions played.": "{played} of {total} available questions played.",
-  "{available} of {requested} requested questions are available. This batch is ready to play.": "{available} of {requested} requested questions are available. This batch is ready to play."
+  "{available} of {requested} requested questions are available. This batch is ready to play.": "{available} of {requested} requested questions are available. This batch is ready to play.",
+  "Free model availability": "Free model availability",
+  "Discovered": "Discovered",
+  "Eligible endpoints by model": "Eligible endpoints by model",
+  "Confirmed schema compatibility": "Confirmed schema compatibility",
+  "Remaining attempts": "Remaining attempts",
+  "Endpoint check deferred": "Endpoint check deferred",
+  "Insufficient token capacity": "Insufficient token capacity",
+  "No verified free compatible endpoint": "No verified free compatible endpoint",
+  "OpenRouter reported that this model is unavailable.": "OpenRouter reported that this model is unavailable.",
+  "Available endpoints could not serve the required generation parameters.": "Available endpoints could not serve the required generation parameters.",
+  "Free model catalog unavailable": "Free model catalog unavailable",
+  "Current free endpoint availability could not be verified. Try again later.": "Current free endpoint availability could not be verified. Try again later.",
+  "No eligible free model": "No eligible free model",
+  "No verified free endpoint can serve this batch. Saved questions are preserved.": "No verified free endpoint can serve this batch. Saved questions are preserved.",
+  "Last requested model": "Last requested model",
+  "Provider-confirmed attempts": "Provider-confirmed attempts",
+  "Responding model": "Responding model"
 }

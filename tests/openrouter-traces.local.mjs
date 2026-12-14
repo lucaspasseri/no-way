@@ -1,3 +1,4 @@
+import { fixtureRegistry } from './fixtures/free-registry.mjs';
 import { it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -53,7 +54,7 @@ it('persists HTTP outcomes across connection restarts, transaction rollbacks, re
   rows=await listTraces(db.pool,{pack:packId});assert.equal(rows.length,2);assert.equal(transport.mock.callCount(),2);
   assert.deepEqual(rows.map(row=>row.attempt).sort(),[1,2]);
   assert.equal((await listTraces(db.pool,{groupByPack:true}))[0].requests,2);
-  const service=createLabService({pool:()=>db.pool,options:async()=>({categories:['science','mathematics']})});
+  const service=createLabService({ recovery: { registry: fixtureRegistry },pool:()=>db.pool,options:async()=>({categories:['science','mathematics']})});
   const actualPack=await service.create(randomUUID(),'trusted-test-owner',defaultLabConfig);
   const generatedPack=await service.advance(actualPack.id,'trusted-test-owner',0);
   assert.equal(generatedPack.accepted,2);

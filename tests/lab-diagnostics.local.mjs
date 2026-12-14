@@ -1,3 +1,4 @@
+import { fixtureRegistry } from './fixtures/free-registry.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -19,7 +20,7 @@ it('persists daily cooldown across players and service instances, retains questi
   const fetch = t.mock.method(globalThis, 'fetch', async () => limited
     ? Response.json(dailyQuotaResponse(new Date(Date.now() + 3600000).toISOString()), { status: 429 })
     : Response.json(openrouterResponse(JSON.stringify({ candidates: labCandidates.slice(0, 2) }))));
-  const service = () => createLabService({ pool: () => db.pool, options: async () => ({ categories: ['science'] }) });
+  const service = () => createLabService({ recovery: { registry: fixtureRegistry }, pool: () => db.pool, options: async () => ({ categories: ['science'] }) });
   const first = service(), second = service();
   let pack = await first.create(randomUUID(), 'first-owner', defaultLabConfig);
   const other = await second.create(randomUUID(), 'second-owner', defaultLabConfig);

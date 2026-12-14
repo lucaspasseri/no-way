@@ -1,3 +1,4 @@
+import { fixtureRegistry } from './fixtures/free-registry.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -40,7 +41,7 @@ it('coordinates cooldowns independently of pack transactions and reconstructs re
     assert.equal(model,models[1],'An active model bucket must select the approved, unaffected alternative');
     return Response.json(openrouterResponse(JSON.stringify({candidates:labCandidates.slice(0,2)}),{model}));
   });
-  const service=createLabService({pool:()=>db.pool,cooldowns:secondStore,options:async()=>({categories:['science']})});
+  const service=createLabService({ recovery: { registry: fixtureRegistry },pool:()=>db.pool,cooldowns:secondStore,options:async()=>({categories:['science']})});
   let pack=await service.create(randomUUID(),'recovery-owner',defaultLabConfig);
   pack=await service.advance(pack.id,'recovery-owner',0);
   assert.equal(pack.accepted,2);assert.equal(pack.attempts,1);assert.equal(fetch.mock.callCount(),1);

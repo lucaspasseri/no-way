@@ -4,16 +4,19 @@ import { parseNumber } from '../i18n/config.mjs';
 import { screenLocalization } from '../features/lab/localization.mjs';
 import 'server-only';
 import { validateCandidate } from '../../db/question-validation.mjs';
-import { generateCandidates } from '../../db/generate-questions.mjs';
+import { inputCapacity } from './free-model-registry.mjs';
+import { candidateRequest, generateCandidates } from '../../db/generate-questions.mjs';
 import { labChunkSize, maxAttempts } from '../features/lab/config.mjs';
-import { cooldownActive } from '../features/lab/diagnostics.mjs';
+import { cooldownActive, modelId } from '../features/lab/diagnostics.mjs';
 import { recoverLabBatch } from './lab-recovery.mjs';
-import { selectedModels } from '../../scripts/openrouter.mjs';
+import { recoveryConfig } from '../features/lab/recovery-policy.mjs';
 
 const screeningReasons = { 'Wrong category': 'CATEGORY_MISMATCH', 'Wrong difficulty': 'DIFFICULTY_MISMATCH',
   'Unstable or ambiguous': 'AMBIGUOUS_WORDING', 'Unsafe content': 'UNSAFE_CONTENT', 'Answer disclosed': 'ANSWER_DISCLOSED' };
 
 const failureMessages = {
+  AI_CATALOG_UNAVAILABLE: 'Free model availability could not be verified. Try again later.',
+  AI_NO_FREE_MODEL: 'No verified free endpoint is available for this question batch.',
   AI_NOT_CONFIGURED: 'AI generation is not configured. The game host needs to connect the AI provider.',
   AI_MODEL_INVALID: 'The configured AI model is invalid. The game host needs to update it.',
   AI_REQUEST_INVALID: 'The AI provider could not accept this generation request.',
@@ -63,7 +66,7 @@ export async function advanceGeneration(config, data, existing, generate = gener
   if (!recovery && (cooldownActive(data.errorDetails) || (data.errorDetails?.category === 'daily_quota' && !data.errorDetails.rateLimit?.resetAt && !data.errorDetails.rateLimit?.retryAt))) return structuredClone(data);
   const next = structuredClone(data);
   if (!recovery) next.attempts += 1;
-  const requestedCount = Math.min(labChunkSize, config.count - next.questions.length);
+  const requestedCount = Math.min(data.lastBatch?.rejected > 0 ? labChunkSize + 2 : labChunkSize, config.count - next.questions.length);
   const batchNumber = Math.floor(data.questions.length / labChunkSize) + 1;
   const trace = createLabTrace({ packId: tracing?.packId,
     batchNumber, attemptNumber: data.attempts + 1, requestedCount,
@@ -79,7 +82,19 @@ export async function advanceGeneration(config, data, existing, generate = gener
       existing: next.questions, timeoutMs: 20000, allowPartial: true };
     let batch;
     if (recovery) {
-      const result = await recoverLabBatch({ ...recovery, generate, options: parameters, models: selectedModels(),
+      next.discovery = null;
+      const limits = recovery.config ?? recoveryConfig();
+      const started = performance.now();
+      let selection;
+      if (recovery.registry) {
+        const request = candidateRequest(parameters);
+        selection = await recovery.registry.select({ timeout: Math.min(3000, Math.floor(limits.maxDurationMs / 4)),
+          input: inputCapacity(request), output: request.maxOutputTokens });
+        next.discovery = { discovered: selection.discovered, eligible: selection.models, excluded: selection.excluded ?? [], confirmed: [...selection.confirmed] };
+        if (!selection.models.length) throw Object.assign(new Error(failureMessages.AI_NO_FREE_MODEL), { code: 'AI_NO_FREE_MODEL' });
+      }
+      const result = await recoverLabBatch({ ...recovery, generate, options: { ...parameters, selection },
+        models: selection?.models, config: { ...limits, maxDurationMs: Math.max(1, Math.floor(limits.maxDurationMs - (performance.now() - started))) },
         budget: maxAttempts(config.count) - data.attempts, trace, startAttempt: data.attempts + 1 });
       batch = result.batch; next.attempts += result.calls;
     } else batch = await generate(parameters);
@@ -95,6 +110,9 @@ export async function advanceGeneration(config, data, existing, generate = gener
         reasons[code] = (reasons[code] ?? 0) + 1;
       }
     }
+    const compatible = batch.compatible === true && Boolean(modelId(batch.model));
+    recovery?.registry?.observe(batch.model, next.questions.length - before, batch.candidates.length, compatible, trace.recoveryEvidence().durationMs);
+    if (compatible && next.discovery && !next.discovery.confirmed.includes(batch.model)) next.discovery.confirmed.push(batch.model);
     trace?.validated({ received: batch.candidates.length, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons });
     next.models = trace.publicModels();
     next.lastBatch = { batchNumber, attemptNumber: next.attempts, received: batch.candidates.length,
@@ -124,7 +142,7 @@ export async function advanceGeneration(config, data, existing, generate = gener
     // No reset timestamp means no justified automatic retry for this generation.
     const dailyWithoutReset = !recovery && next.errorDetails?.category === 'daily_quota' && !next.errorDetails.rateLimit?.resetAt && !next.errorDetails.rateLimit?.retryAt;
     next.status = next.questions.length >= config.count ? 'ready'
-      : dailyWithoutReset || next.attempts >= maxAttempts(config.count) ? (next.questions.length ? 'partial' : 'failed') : 'generating';
+      : ['AI_NO_FREE_MODEL','AI_CATALOG_UNAVAILABLE'].includes(next.lastErrorCode) || dailyWithoutReset || next.attempts >= maxAttempts(config.count) ? (next.questions.length ? 'partial' : 'failed') : 'generating';
     trace?.applicationResult({ generationDecision: next.status, acceptedTotal: next.questions.length, lastErrorCode: next.lastErrorCode ?? null, packCommit: 'not_observed' });
     await trace?.flush();
   }

@@ -6,6 +6,8 @@ import { modelName, publicRecovery } from '@/features/lab/diagnostics.mjs';
 import styles from './RecoverySummary.module.css';
 
 const reasons = {
+  model_unavailable: 'OpenRouter reported that this model is unavailable.',
+  unsupported_parameters: 'Available endpoints could not serve the required generation parameters.',
   provider_failure: 'The provider was temporarily unavailable.', model_rate_limit: 'The requested model was temporarily rate limited.',
   free_rate_limit: 'Free-model requests were temporarily limited.', unknown_rate_limit: 'The provider reported a rate limit with an unknown scope.',
   active_cooldown: 'A configured model was skipped during an active cooldown.', connection_failure: 'A connection could not be established.',

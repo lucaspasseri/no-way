@@ -401,5 +401,22 @@
   "Back to main game": "Voltar ao jogo principal",
   "Batch navigation": "Navegação do lote",
   "{played} of {total} available questions played.": "{played} de {total} perguntas disponíveis jogadas.",
-  "{available} of {requested} requested questions are available. This batch is ready to play.": "{available} de {requested} perguntas solicitadas estão disponíveis. Este lote está pronto para jogar."
+  "{available} of {requested} requested questions are available. This batch is ready to play.": "{available} de {requested} perguntas solicitadas estão disponíveis. Este lote está pronto para jogar.",
+  "Free model availability": "Disponibilidade dos modelos gratuitos",
+  "Discovered": "Descobertos",
+  "Eligible endpoints by model": "Modelos com endpoints elegíveis",
+  "Confirmed schema compatibility": "Compatibilidade com o esquema confirmada",
+  "Remaining attempts": "Tentativas restantes",
+  "Endpoint check deferred": "Verificação do endpoint adiada",
+  "Insufficient token capacity": "Capacidade de tokens insuficiente",
+  "No verified free compatible endpoint": "Nenhum endpoint gratuito compatível verificado",
+  "OpenRouter reported that this model is unavailable.": "O OpenRouter informou que este modelo está indisponível.",
+  "Available endpoints could not serve the required generation parameters.": "Os endpoints disponíveis não aceitaram os parâmetros de geração exigidos.",
+  "Free model catalog unavailable": "Catálogo de modelos gratuitos indisponível",
+  "Current free endpoint availability could not be verified. Try again later.": "Não foi possível verificar os endpoints gratuitos disponíveis. Tente novamente mais tarde.",
+  "No eligible free model": "Nenhum modelo gratuito elegível",
+  "No verified free endpoint can serve this batch. Saved questions are preserved.": "Nenhum endpoint gratuito verificado pode gerar este lote. As perguntas salvas foram preservadas.",
+  "Last requested model": "Último modelo solicitado",
+  "Provider-confirmed attempts": "Tentativas confirmadas pelo provedor",
+  "Responding model": "Modelo que respondeu"
 }

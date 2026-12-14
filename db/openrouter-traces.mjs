@@ -63,9 +63,10 @@ export async function recoveryHistory(client, id) {
     WHERE expires_at > CURRENT_TIMESTAMP AND details#>>'{recovery,id}'=$1
     ORDER BY started_at, http_attempt_number NULLS FIRST LIMIT 32`, [id]);
   const records = rows.map(row => row.details), summary = records.at(-1)?.recovery;
-  return summary ? { generation: id, requestedModels: summary.originalModels, finalModel: summary.successfulModel,
+  return summary ? { generation: id, eligibleModels: summary.originalModels,
+    requestedModels: [...new Set(records.filter(row => (row.eventType ?? 'http_request') === 'http_request').map(row => row.request.models[0]))], finalModel: summary.successfulModel,
     outcome: summary.outcome, providerCalls: records.filter(row => (row.eventType ?? 'http_request') === 'http_request').length,
     decisions: summary.steps, attempts: records.map(row => ({ id: row.id, eventType: row.eventType ?? 'http_request',
-      attempt: row.attemptNumber, model: row.request.models[0], httpStatus: row.http?.status ?? null,
+      attempt: row.attemptNumber, model: row.eventType === 'recovery_decision' ? null : row.request.models[0], httpStatus: row.http?.status ?? null,
       durationMs: row.durationMs, errorCategory: row.error?.category ?? null, parsing: row.parsing, validation: row.validation })) } : null;
 }

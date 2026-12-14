@@ -23,10 +23,10 @@ export function cooldownDetails(cooldown, models, availableAt) {
 /** One budget across every model and retry. Caller owns pack persistence and
  * screening. No content repair, SDK retry, or automatic validation bypass. */
 export async function recoverLabBatch({ generate, options, trace, budget, startAttempt, cooldowns,
-  models = selectedModels(), config = recoveryConfig(), signal,
+  registry, models = selectedModels(), config = recoveryConfig(), signal,
   now = Date.now, elapsed = () => performance.now(), random = Math.random,
   wait = (ms, signal) => sleep(ms, undefined, { signal }) }) {
-  const began = elapsed(), namespace = cooldownNamespace(), route = requestScope(models), tried = new Set();
+  const began = elapsed(), namespace = cooldownNamespace(), route = requestScope(registry ? [] : models), tried = new Set();
   const maximum = Math.min(budget, config.enabled ? config.maxAttempts : 1);
   const deadline = AbortSignal.timeout(config.maxDurationMs);
   const cancellation = signal ? AbortSignal.any([signal, deadline]) : deadline;
@@ -67,7 +67,7 @@ export async function recoverLabBatch({ generate, options, trace, budget, startA
       if (current !== models[0] && !calls) trace.recoveryDecision({ action: 'fallback', reason: 'active_cooldown', model: current });
       if (remaining() <= 0 || deadline.aborted || signal?.aborted) continue;
       trace.nextAttempt(startAttempt + calls);
-      trace.recoveryDecision({ action: 'request', model: current, attemptNumber: startAttempt + calls });
+      if (!registry) trace.recoveryDecision({ action: 'request', model: current, attemptNumber: startAttempt + calls });
       calls += 1; tried.add(current);
       try {
         // Preserve an in-flight batch on navigation. The external cancellation
@@ -80,8 +80,18 @@ export async function recoverLabBatch({ generate, options, trace, budget, startA
       } catch (error) {
         lastError = error;
         const evidence = trace.recoveryEvidence();
+        if (registry && !evidence.dispatched) {
+          calls -= 1;
+          details = publicDiagnostics(null, error.code);
+          throw error;
+        }
         const code = trace.publicDetails(error.code).code;
         const decision = recoveryFailure(evidence, code, current, now(), config);
+        if (evidence.modelFailure) {
+          registry?.observe(current, 0, 0, false);
+          registry?.invalidate(current);
+        }
+        if (['content_failure', 'provider_failure'].includes(decision.reason)) registry?.observe(current, 0, 0, false);
         details = trace.publicDetails(code);
         if (decision.cooldown) {
           details.rateLimit = { ...details.rateLimit, scope: decision.cooldown.scope,

@@ -1,5 +1,7 @@
 // Public, deliberately lossy projection. Never spread a trace or provider error.
 export const errorCopy = {
+  catalog_unavailable: ['Free model catalog unavailable', 'Current free endpoint availability could not be verified. Try again later.'],
+  no_free_model: ['No eligible free model', 'No verified free endpoint can serve this batch. Saved questions are preserved.'],
   daily_quota: ['Daily AI request limit reached', 'OpenRouter has exhausted the available daily free-model quota.'],
   temporary_rate_limit: ['AI requests temporarily limited', 'OpenRouter is temporarily restricting requests. Please wait before trying again.'],
   provider_unavailable: ['AI provider unavailable', 'The provider is temporarily unavailable or overloaded. This does not confirm a daily quota restriction.'],
@@ -12,6 +14,7 @@ export const errorCopy = {
   unknown: ['Generation could not continue', 'The AI request could not be completed. Your saved questions are still available.'],
 };
 const codes = {
+  AI_NO_FREE_MODEL: 'no_free_model', AI_CATALOG_UNAVAILABLE: 'catalog_unavailable',
   AI_AUTHENTICATION: 'authentication', AI_ACCESS_DENIED: 'authentication', AI_NOT_CONFIGURED: 'authentication',
   AI_CREDITS: 'insufficient_credits', AI_TIMEOUT: 'timeout', AI_NETWORK_ERROR: 'network',
   AI_UNAVAILABLE: 'provider_unavailable', AI_MODEL_UNAVAILABLE: 'provider_unavailable',
@@ -29,12 +32,24 @@ const number = value => typeof value === 'number' && Number.isFinite(value) && v
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
 const reference = value => /^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(value ?? '') ? value : undefined;
 const scopes = ['credential', 'free_models', 'model', 'request'];
-const reasons = ['content_failure','daily_quota','credit_restriction','authentication','invalid_request','model_rate_limit',
+const reasons = ['model_unavailable','unsupported_parameters','content_failure','daily_quota','credit_restriction','authentication','invalid_request','model_rate_limit',
   'connection_failure','uncertain_completion','unknown_failure','provider_failure','rate_limit','free_rate_limit','unknown_rate_limit','active_cooldown',
   'attempt_budget','deadline','cancelled','storage_failure','success'];
+export function publicDiscovery(discovery) {
+  if (!discovery || !Array.isArray(discovery.discovered)) return null;
+  const reasons = ['Endpoint check deferred', 'Insufficient token capacity', 'No verified free compatible endpoint'];
+  return {
+    discovered: models(discovery.discovered),
+    eligible: models(discovery.eligible),
+    confirmed: models(discovery.confirmed),
+    excluded: (Array.isArray(discovery.excluded) ? discovery.excluded : []).slice(0, 30)
+      .filter(item => modelId(item?.id) && reasons.includes(item.reason))
+      .map(({ id, reason }) => ({ id, reason })),
+  };
+}
 export function publicRecovery(recovery) {
   if (!recovery || !reference(recovery.id)) return null;
-  const requestedModels = models(recovery.originalModels ?? recovery.requestedModels);
+  const eligibleModels = models(recovery.originalModels ?? recovery.eligibleModels ?? recovery.requestedModels);
   const steps = (Array.isArray(recovery.steps) ? recovery.steps : []).slice(0,32).map(step => ({
     action: ['request','retry','fallback','skipped','stop','completed'].includes(step.action) ? step.action : 'stop',
     reason: reasons.includes(step.reason) ? step.reason : 'unknown_failure', model: modelId(step.model),
@@ -44,11 +59,12 @@ export function publicRecovery(recovery) {
   }));
   const successfulModel = modelId(recovery.successfulModel);
   const finalRequested = steps.findLast(step => step.action === 'request')?.model;
-  return { id: recovery.id, requestedModels, successfulModel, batchNumber: number(recovery.batchNumber),
+  const requestedModels = models(steps.filter(step => step.action === 'request').map(step => step.model));
+  return { id: recovery.id, eligibleModels, requestedModels, successfulModel, batchNumber: number(recovery.batchNumber),
     providerCalls: number(recovery.providerCalls) ?? 0,
     outcome: ['completed','failed','cooldown','cancelled','deadline','storage_failure','budget_exhausted'].includes(recovery.outcome) ? recovery.outcome : 'failed',
-    usedAlternative: Boolean(successfulModel && (requestedModels.slice(1).includes(successfulModel) || requestedModels.slice(1).includes(finalRequested))),
-    fallbackRequested: steps.some(step => step.action === 'request' && step.model && step.model !== requestedModels[0]), steps };
+    usedAlternative: Boolean(successfulModel && (eligibleModels.slice(1).includes(successfulModel) || eligibleModels.slice(1).includes(finalRequested))),
+    fallbackRequested: steps.some(step => step.action === 'request' && step.model && step.model !== eligibleModels[0]), steps };
 }
 
 export function publicModels(record) {

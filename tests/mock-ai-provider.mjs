@@ -1,3 +1,4 @@
+import { selectedModels } from '../scripts/openrouter.mjs';
 // Explicit opt-in test preload. Never imported by app code and never uses a key.
 // Intercepts the HTTP boundary so browser tests exercise the real server/DB flow.
 import { setTimeout } from 'node:timers/promises';
@@ -12,6 +13,16 @@ const recoveryCalls = new Map();
 globalThis.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input.url ?? String(input);
   if (!url.startsWith('https://openrouter.ai/api/')) return originalFetch(input, init);
+  if (url.includes('/api/v1/models')) {
+    const pricing = { prompt: '0', completion: '0' };
+    const supported_parameters = ['structured_outputs','response_format','max_tokens','reasoning'];
+    const models = selectedModels();
+    if (url.endsWith('/models')) return Response.json({ data: models.map(id => ({ id, pricing, supported_parameters,
+      architecture: { input_modalities: ['text'], output_modalities: ['text'] } })) });
+    const id = models.find(model => url.endsWith('/' + model + '/endpoints'));
+    return Response.json({ data: { id, endpoints: id ? [{ model_id: id, pricing, supported_parameters, status: 0,
+      tag: 'fixture', context_length: 100000, max_completion_tokens: 8000 }] : [] } });
+  }
   const body = JSON.parse(init?.body ?? await input.clone().text());
   const prompt = body.input;
   const count = Number(/Generate exactly (\d+)/.exec(prompt)?.[1] ?? 5);

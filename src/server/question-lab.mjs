@@ -5,10 +5,10 @@ import { publicQuestion, getQuestionOptions } from './questions.mjs';
 import { labConfigSchema, maxAttempts, packIdSchema } from '../features/lab/config.mjs';
 import { resolveChallenge, validateGuess } from '../features/game/game-rules.mjs';
 import { advanceGeneration } from './lab-generation.mjs';
-import { cooldownUntil, publicModels, publicRecovery, sanitizePublicDetails } from '../features/lab/diagnostics.mjs';
+import { cooldownUntil, publicDiscovery, publicModels, publicRecovery, sanitizePublicDetails } from '../features/lab/diagnostics.mjs';
 import { cooldownNamespace, createCooldownStore, requestScope } from '../../db/openrouter-cooldowns.mjs';
-import { selectedModels } from '../../scripts/openrouter.mjs';
-import { eligibleModels, recoveryConfig, nextAvailability } from '../features/lab/recovery-policy.mjs';
+import { freeModelRegistry } from './free-model-registry.mjs';
+import { nextAvailability } from '../features/lab/recovery-policy.mjs';
 import { cooldownDetails } from './lab-recovery.mjs';
 
 export function publicPack(row) {
@@ -20,7 +20,7 @@ export function publicPack(row) {
     status === 'generating' ? `You have ${remaining} generation ${remaining === 1 ? 'attempt' : 'attempts'} remaining.`
       : 'This pack is closed. Generate a new pack or keep any accepted questions.') ?? null;
   return { id: row.id, config: row.config, expiresAt: row.expires_at, status,
-    accepted: questions.length, attempts, maxAttempts: maxAttempts(row.config.count), rejected,
+    discovery: publicDiscovery(row.data.discovery), accepted: questions.length, attempts, maxAttempts: maxAttempts(row.config.count), rejected,
     lastError, lastErrorCode: row.data.lastErrorCode ?? null,
     errorDetails: sanitizePublicDetails(row.data.errorDetails),
     recovery: publicRecovery(row.data.recovery), recoveries: (row.data.recoveries ?? []).slice(-12).map(publicRecovery).filter(Boolean),
@@ -47,14 +47,15 @@ export function createLabService({ pool = getPool, options = getQuestionOptions,
     if (!details || !until) return;
     const limit = { scope: 'free_models', until: new Date(until).toISOString(), timing: 'provider' };
     details.rateLimit = { ...details.rateLimit, scope: limit.scope, cooldownUntil: limit.until, timing: limit.timing };
-    await cooldowns.put(namespace,requestScope(selectedModels()),limit,details);
+    await cooldowns.put(namespace,requestScope([]),limit,details);
   }
   async function guardAccountCooldown() {
-    const models = selectedModels();
-    const active = await cooldowns.active(cooldownNamespace(), requestScope(models));
-    if (eligibleModels(recoveryConfig().enabled ? models : models.slice(0,1), active, Date.now()).length) return;
+    const active = (await cooldowns.active(cooldownNamespace(), requestScope([]))).filter(item => ['free_models','credential'].includes(item.scope));
+    if (!active.length) return;
+    const previous = active[0].details?.models;
+    const models = [previous?.primary, ...(previous?.fallbacks ?? [])].filter(Boolean);
     const details = cooldownDetails(active.sort((a,b) => Date.parse(a.until) - Date.parse(b.until))[0], models,
-      nextAvailability(recoveryConfig().enabled ? models : models.slice(0,1), active, Date.now()));
+      nextAvailability(models, active, Date.now()));
     throw Object.assign(questionError(details.category === 'daily_quota' ? 'AI_DAILY_COOLDOWN' : 'AI_COOLDOWN_BLOCKED', details.message), { details, retryAt: cooldownUntil(details) });
   }
   async function transaction(work) {
@@ -129,7 +130,7 @@ export function createLabService({ pool = getPool, options = getQuestionOptions,
         const { rows: existing } = await client.query(`SELECT question FROM public.questions
           UNION ALL SELECT candidate->>'question' AS question FROM public.question_lab_packs,
           jsonb_array_elements(data->'questions') AS candidate WHERE expires_at > CURRENT_TIMESTAMP AND id <> $1`, [id]);
-        const data = await advanceGeneration(row.config, row.data, existing, generate, { packId: row.id, recovery: { cooldowns, signal, ...recovery } });
+        const data = await advanceGeneration(row.config, row.data, existing, generate, { packId: row.id, recovery: { registry: generate ? undefined : freeModelRegistry, cooldowns, signal, ...recovery } });
         return save(client, row, data);
       });
     },

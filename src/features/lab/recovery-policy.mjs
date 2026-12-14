@@ -13,7 +13,7 @@ export function retryDelay(attempt, config, random = Math.random) {
   return Math.ceil(ceiling * (.5 + Math.max(0, Math.min(1, random())) / 2));
 }
 
-// No text matching, guessed UTC resets, or presumed provider-wide restrictions.
+// The HTTP layer supplies bounded evidence from the pinned model request.
 export function recoveryFailure(evidence = {}, code, model, now, config) {
   const { rateLimit: rate, effectiveStatus: status, transportCode, hasHTTP, stage } = evidence;
   const content = !(status >= 400) && (['AI_INVALID_RESPONSE', 'INVALID_AI_RESPONSE', 'AI_EMPTY_RESPONSE', 'AI_OUTPUT_LIMIT', 'AI_INCOMPLETE_RESPONSE'].includes(code)
@@ -23,9 +23,10 @@ export function recoveryFailure(evidence = {}, code, model, now, config) {
     until: new Date(Math.max(now + 1000, explicitTime || now + config.defaultCooldownMs)).toISOString(),
     timing: explicitTime > now ? 'provider' : 'local_policy' });
   if (content) return { reason: 'content_failure', retry: false, fallback: false, cooldown: null };
-  if (rate?.kind === 'free_tier_daily') return { reason: 'daily_quota', retry: false, fallback: true, cooldown: cooldown('free_models', 'daily_quota') };
+  if (rate?.kind === 'free_tier_daily') return { reason: 'daily_quota', retry: false, fallback: false, cooldown: cooldown('free_models', 'daily_quota') };
   if (rate?.kind === 'credit_or_budget') return { reason: 'credit_restriction', retry: false, fallback: false, cooldown: cooldown('credential', 'credit_restriction') };
   if ([401,403].includes(status) || ['AI_AUTHENTICATION','AI_ACCESS_DENIED','AI_NOT_CONFIGURED'].includes(code)) return { reason: 'authentication', retry: false, fallback: false, cooldown: null };
+  if (['model_unavailable','unsupported_parameters'].includes(evidence.modelFailure)) return { reason: evidence.modelFailure, retry: false, fallback: true, cooldown: cooldown('model', evidence.modelFailure) };
   if ([400,404,422].includes(status) || ['AI_MODEL_INVALID','AI_REQUEST_INVALID','AI_REQUEST_REJECTED','AI_MODEL_UNAVAILABLE'].includes(code)) return { reason: 'invalid_request', retry: false, fallback: false, cooldown: null };
   if (status === 429 || code === 'AI_RATE_LIMIT') {
     const scope = rate?.kind === 'free_tier_per_minute' ? 'free_models'
@@ -42,7 +43,7 @@ export function recoveryFailure(evidence = {}, code, model, now, config) {
 
 export function cooldownApplies(cooldown, model) {
   return cooldown.scope === 'credential' || cooldown.scope === 'request'
-    || cooldown.scope === 'free_models' && model.endsWith(':free')
+    || cooldown.scope === 'free_models'
     || cooldown.scope === 'model' && cooldown.model === model;
 }
 export function eligibleModels(models, cooldowns, now) {

@@ -104,7 +104,7 @@ The example environment file contains no actual key.
 npm run openrouter:test
 ```
 
-This makes one text request through the official `@openrouter/sdk` and prints the
+For the Lab’s verified free inference check, follow the [Lab routing guide](ai-lab-recovery.md). The command above makes one text request through the official `@openrouter/sdk` and prints the
 model and reply. The default prompt asks for `OK`; the default model slug is
 [`particle-ai/particle-1:free`](https://openrouter.ai/particle-ai/particle-1:free).
 Free providers have availability and rate limits. Browse current slugs at
@@ -114,7 +114,7 @@ Free providers have availability and rate limits. Browse current slugs at
 npm run openrouter:test -- particle-ai/particle-1:free "Say hello in one sentence."
 ```
 
-`OPENROUTER_MODEL` selects the primary model. The app sends an ordered fallback
+`OPENROUTER_MODEL` selects the primary model. The operator CLI sends an ordered fallback
 list through OpenRouter's native `models` routing, starting with Particle-1,
 then `nvidia/nemotron-3.5-super-vl:free`. Both defaults are free models supporting
 the structured-output request and disabled reasoning.

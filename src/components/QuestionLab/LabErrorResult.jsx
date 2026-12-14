@@ -14,7 +14,7 @@ export function ModelRouting({ models, recovery, latest = false, showIdentifiers
   if (models.successful && !entries.includes(models.successful)) entries.push(models.successful);
   const skipped = id => recovery?.steps?.findLast(step => ['request','skipped'].includes(step.action) && step.model === id)?.action === 'skipped';
   const status = id => id === models.successful ? 'Used successfully' : models.confirmedAttempts.includes(id) ? 'Attempted (confirmed)' : skipped(id) ? 'Skipped during cooldown'
-    : models.notSelected ? 'Not selected (confirmed)' : id === models.primary ? 'Requested' : 'Available as fallback';
+    : models.notSelected ? 'Not selected (confirmed)' : recovery?.requestedModels?.includes(id) || (!recovery && id === models.primary) ? 'Requested' : 'Available as fallback';
   return <section className={styles.routing} aria-label={t('Model routing')}>
     <h3><GitBranch size={15} aria-hidden='true' />{t('Model routing')}<span>{latest && <>{t('Latest batch')} · </>}OpenRouter</span></h3>
     <ol>{entries.map((id, index) => <li key={id} data-success={id === models.successful}>

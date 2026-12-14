@@ -239,6 +239,16 @@ export default function QuestionLab({
     {pack && !editing && <p role='status'>{t('This pack keeps its original language and measurements. New preferences apply to new packs.')} · {pack.config.locale ?? 'en'} · {t(pack.config.unitSystem === 'metric' ? 'Metric' : 'Original units')}</p>}
     <div className={styles.notice}><span aria-hidden='true'>✳</span><p><strong>{t("Curiosity welcome. A little skepticism, too.")}</strong> {t("AI can get facts wrong. Packs are generated and structurally screened, but their answers are not independently verified. Just for casual play.")}</p></div>
     {unavailable && <p role='alert' className={styles.error}>{t("The question database is unavailable. Please try again later.")}</p>}
+    {!editing && pack?.discovery && <details><summary>{t('Free model availability')}</summary>
+      <p>{t('Discovered')} · {pack.discovery.discovered.join(', ') || '—'}</p>
+      <p>{t('Eligible endpoints by model')} · {pack.discovery.eligible.join(', ') || '—'}</p>
+      {pack.discovery.excluded?.map(item => <p key={item.id}>{item.id} · {t(item.reason)}</p>)}
+      <p>{t('Confirmed schema compatibility')} · {pack.discovery.confirmed.join(', ') || '—'}</p>
+      <p>{t('Last requested model')} · {pack.recovery?.steps?.findLast(step => step.action === 'request')?.model ?? '—'}</p>
+      <p>{t('Provider-confirmed attempts')} · {pack.models?.confirmedAttempts?.join(', ') || '—'}</p>
+      <p>{t('Responding model')} · {pack.models?.successful ?? '—'}</p>
+      <p>{t('Remaining attempts')} · {pack.maxAttempts - pack.attempts}</p>
+    </details>}
     {!busy && (!details || dismissed) && recovered && <RecoverySummary recovery={recovered} />}
     {details && !busy && !dismissed && <LabErrorResult details={details} pack={pack} now={now}
       onRetry={() => generate(pack?.status === 'generating')} onSettings={edit}
