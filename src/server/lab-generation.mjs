@@ -103,6 +103,11 @@ export async function advanceGeneration(config, data, existing, generate = gener
       batch = result.batch; next.attempts += result.calls;
     } else batch = await generate(parameters);
     const before = next.questions.length, rejectedBefore = next.rejected, reasons = {};
+    const received = batch.candidates.length + (batch.invalidSiblings ?? 0);
+    if (batch.invalidSiblings) {
+      next.rejected += batch.invalidSiblings;
+      reasons.INVALID_CANDIDATE = batch.invalidSiblings;
+    }
     for (const candidate of batch.candidates) {
       try {
         const accepted = screenLabCandidate(candidate, localizationDuplicateTexts([...existing, ...next.questions], config.locale), config);
@@ -115,11 +120,11 @@ export async function advanceGeneration(config, data, existing, generate = gener
       }
     }
     const compatible = batch.compatible === true && Boolean(modelId(batch.model));
-    recovery?.registry?.observe(batch.model, next.questions.length - before, batch.candidates.length, compatible, trace.recoveryEvidence().durationMs);
+    recovery?.registry?.observe(batch.model, next.questions.length - before, received, compatible, trace.recoveryEvidence().durationMs);
     if (compatible && next.discovery && !next.discovery.confirmed.includes(batch.model)) next.discovery.confirmed.push(batch.model);
-    trace?.validated({ received: batch.candidates.length, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons });
+    trace?.validated({ received, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons });
     next.models = trace.publicModels();
-    next.lastBatch = { batchNumber, attemptNumber: next.attempts, received: batch.candidates.length,
+    next.lastBatch = { batchNumber, attemptNumber: next.attempts, received,
       accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons };
     next.errorDetails = next.rejected > rejectedBefore ? trace.publicDetails('QUESTIONS_REJECTED') : null;
     if (next.errorDetails) next.errorDetails.validation = { received: next.lastBatch.received, accepted: next.lastBatch.accepted, rejected: next.lastBatch.rejected };

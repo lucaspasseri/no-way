@@ -315,3 +315,36 @@ it('retries a rejected Portuguese category within the same verified batch and pr
   assert.equal(last.failureBudget.packRemaining, 0);
   assert.equal(last.application.stopReason, 'attempt_budget');
 });
+
+it('salvages only strict prompt siblings and still rejects broken envelopes', async t => {
+  const selection = { models: [primary], eligible: [{ model: primary, tag: 'fixture', format: 'prompt',
+    context: 50000, input: 50000, output: 8000 }], expires: Date.now() + 60000, confirmed: [] };
+  const good = { question: 'Em que ano ocorreu a queda do Muro de Berlim?', answer: 1989,
+    category: 'history', difficulty: 'easy', explanation: 'O Muro de Berlim caiu em novembro de 1989.' };
+  let body = JSON.stringify({ candidates: [{ ...good, explanation: undefined }, good] });
+  const dispatch = t.mock.method(globalThis, 'fetch', async () => Response.json(openrouterResponse(body, { model: primary })));
+  const pack = await advanceGeneration({ ...defaultLabConfig, locale: 'pt-BR' },
+    { questions: [], attempts: 0, rejected: 0, status: 'generating', reports: [] }, [], undefined, {
+      options: { persist: async () => {} },
+      recovery: { registry: { select: async () => selection, observe() {} }, cooldowns: memoryCooldowns() },
+    });
+  assert.equal(dispatch.mock.callCount(), 1);
+  assert.equal(pack.questions[0].unit, 'ano');
+  assert.equal(pack.lastBatch.received, 2);
+  assert.equal(pack.lastBatch.accepted, 1);
+  assert.equal(pack.lastBatch.rejected, 1);
+  const options = { count: 2, model: primary, selection, allowPartial: true,
+    preferences: { locale: 'pt-BR', difficulty: 'easy', categories: ['history'] } };
+  for (const bad of [null, { ...good, answer: 1.2 }, { ...good, category: 'science' },
+    { ...good, difficulty: 'hard' }, { ...good, question: 'Quando ocorreu a queda do Muro de Berlim?' },
+    { ...good, extra: true }]) {
+    body = JSON.stringify({ candidates: [good, bad] });
+    const batch = await generateCandidates(options);
+    assert.equal(batch.candidates.length, 1);
+    assert.equal(batch.candidates[0].question, good.question);
+  }
+  for (body of [body.slice(0, -1), JSON.stringify({ candidates: [good], extra: true }),
+    JSON.stringify({ candidates: [good, good, good] }), 'null']) {
+    await assert.rejects(generateCandidates(options), { code: 'INVALID_AI_RESPONSE' });
+  }
+});

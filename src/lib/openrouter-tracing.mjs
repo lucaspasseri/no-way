@@ -246,6 +246,10 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
       }
       if (stage === 'candidate_parsing') record.parsing.candidates = 'failed';
     },
+    promptValidation(received, invalid, reason) {
+      const record = last();
+      if (record) record.parsing.prompt = { received, invalid, ...(invalid && { lastFailure: reason }) };
+    },
     candidatesParsed(count) { const record = last(); if (record) { record.parsing.candidates = 'parsed'; record.validation.received = count; } },
     validated({ received, accepted, rejected, reasons }) {
       const record = last(); if (!record) return;
