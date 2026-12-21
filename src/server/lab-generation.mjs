@@ -147,7 +147,10 @@ export async function advanceGeneration(config, data, existing, generate = gener
     const dailyWithoutReset = !recovery && next.errorDetails?.category === 'daily_quota' && !next.errorDetails.rateLimit?.resetAt && !next.errorDetails.rateLimit?.retryAt;
     next.status = next.questions.length >= config.count ? 'ready'
       : ['AI_NO_FREE_MODEL','AI_CATALOG_UNAVAILABLE'].includes(next.lastErrorCode) || dailyWithoutReset || next.attempts >= maxAttempts(config.count) ? (next.questions.length ? 'partial' : 'failed') : 'generating';
-    trace?.applicationResult({ generationDecision: next.status, acceptedTotal: next.questions.length, lastErrorCode: next.lastErrorCode ?? null, packCommit: 'not_observed' });
+    const packRemaining = Math.max(0, maxAttempts(config.count) - next.attempts);
+    trace?.applicationResult({ generationDecision: next.status, acceptedTotal: next.questions.length,
+      packRemaining, ...(packRemaining === 0 && next.status !== 'ready' && { stopReason: 'attempt_budget' }),
+      lastErrorCode: next.lastErrorCode ?? null, packCommit: 'not_observed' });
     await trace?.flush();
   }
   return next;

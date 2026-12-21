@@ -71,7 +71,7 @@ export function selectedModels({ model, models } = {}) {
 /** One bounded SDK request. OpenRouter routes the ordered list; no client retry loop.
  * @param {{ model?: string, models?: string[], prompt?: string, responseSchema?: object, maxOutputTokens?: number, timeoutMs?: number }} options
  */
-export async function requestOpenRouter({ model, models, selection, prompt = DEFAULT_PROMPT, responseSchema, maxOutputTokens = 128, timeoutMs = 30000, trace, signal } = {}) {
+export async function requestOpenRouter({ model, models, selection, instancePrompt, prompt = DEFAULT_PROMPT, responseSchema, maxOutputTokens = 128, timeoutMs = 30000, trace, signal } = {}) {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) {
     throw new OpenRouterRequestError('OPENROUTER_API_KEY is not set. Create a key at https://openrouter.ai/keys and add it to .env or your server environment.', 'AI_NOT_CONFIGURED');
@@ -88,6 +88,8 @@ export async function requestOpenRouter({ model, models, selection, prompt = DEF
   const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
     const provider = selection ? freeProvider(selection, model, inputCapacity({ prompt, responseSchema }), maxOutputTokens) : null;
+    const format = selection?.eligible.find(e => e.model === model && e.tag === provider.only[0])?.format ?? 'json_schema';
+    if (!['json_schema', 'json_object', 'prompt'].includes(format)) throw new OpenRouterRequestError('Unsupported response format.', 'AI_REQUEST_INVALID');
     const tracedFetch = trace?.transport({ models: routingModels, timeoutMs, maxOutputTokens, responseSchema, verifiedFree: Boolean(provider) });
     const transport = provider ? async request => {
       // Verify the serialized SDK payload before handing credentials or input to the network.
@@ -111,9 +113,10 @@ export async function requestOpenRouter({ model, models, selection, prompt = DEF
     response = await client.responses.send({
       responsesRequest: {
         ...(routingModels.length === 1 ? { model: routingModels[0] } : { models: routingModels }),
-        input: prompt,
+        input: format === 'prompt' && instancePrompt ? instancePrompt
+          : format === 'json_schema' ? prompt : prompt + '\nReturn only a JSON object matching this schema: ' + JSON.stringify(responseSchema),
         maxOutputTokens,
-        ...(responseSchema && { text: { format: { type: 'json_schema', name: 'question_candidates', strict: true, schema: responseSchema } },
+        ...(responseSchema && { ...(format !== 'prompt' && { text: { format: format === 'json_object' ? { type: format } : { type: 'json_schema', name: 'question_candidates', strict: true, schema: responseSchema } } }),
           provider: provider ?? { requireParameters: true } }),
         reasoning: { effort: 'none' },
         stream: false,
@@ -136,7 +139,7 @@ export async function requestOpenRouter({ model, models, selection, prompt = DEF
     if (!response.model?.trim() && (selection || routingModels.length > 1)) {
       throw new OpenRouterRequestError('OpenRouter did not identify the model used for this response.', 'AI_INVALID_RESPONSE');
     }
-    return { model: response.model || routingModels[0], text };
+    return { model: response.model || routingModels[0], text, ...(format !== 'json_schema' && { alternativeFormat: format }) };
   } catch (error) {
     const timedOut = deadline.aborted;
     // Persist the original HTTP snapshot before mapping it to a public error.

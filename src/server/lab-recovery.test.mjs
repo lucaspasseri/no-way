@@ -265,3 +265,53 @@ it('blocks an account quota for unsuffixed free models', async t => {
   const outcome = await run(t,()=>assert.fail(),{models:['test/zero'],cooldowns});
   assert.equal(outcome.fetch.mock.callCount(),0);assert.equal(outcome.error.recoveryCalls,0);
 });
+
+it('retries a rejected Portuguese category within the same verified batch and preserves saved questions', async t => {
+  const selection = { models: [primary], eligible: [{ model: primary, tag: 'fixture', format: 'prompt',
+    context: 50000, input: 50000, output: 8000 }], expires: Date.now() + 60000, confirmed: [] };
+  const registry = { select: async () => selection, observe() {} };
+  const rows = new Map();
+  const dispatch = t.mock.method(globalThis, 'fetch', async request => {
+    const body = await request.json();
+    assert.equal(body.provider.max_price.completion, '0');
+    assert.match(body.input, /Never translate IDs/);
+    const candidates = [{ question: 'Em que ano ocorreu a queda do Muro de Berlim?', answer: 1989,
+      category: dispatch.mock.callCount() === 1 ? 'História' : 'history', difficulty: 'easy',
+      explanation: 'O Muro de Berlim caiu em novembro de 1989.' }];
+    return Response.json(openrouterResponse(JSON.stringify({ candidates }), { model: primary }));
+  });
+  const initial = { questions: labCandidates.slice(0, 9), attempts: 5, rejected: 0, status: 'generating', reports: [] };
+  const pack = await advanceGeneration({ ...defaultLabConfig, locale: 'pt-BR' }, initial, [], undefined, {
+    options: { persist: async row => rows.set(row.id, row) },
+    recovery: { registry, cooldowns: memoryCooldowns(), wait: async () => {} },
+  });
+  assert.equal(pack.status, 'ready');
+  assert.equal(pack.attempts, 7);
+  assert.deepEqual(pack.questions.slice(0, 9), initial.questions);
+  assert.equal(pack.questions[9].verification, 'unverified');
+  const [first, second] = [...rows.values()];
+  assert.equal(first.parsing.failure, 'schema:category');
+  assert.equal(first.failureBudget.packRemaining, 1);
+  assert.equal(first.failureBudget.batchRemaining, 1);
+  assert.ok(first.failureBudget.remainingMs > 0);
+  assert.equal(second.request.requestedCount, 1);
+  assert.equal(first.recovery.steps.some(step => step.action === 'retry'), true);
+  assert.doesNotMatch(JSON.stringify(first), /História|Muro de Berlim/);
+  assert.equal(second.application.packRemaining, 0);
+  assert.equal(second.application.stopReason, undefined);
+
+  dispatch.mock.mockImplementation(async () => Response.json(openrouterResponse('{"candidates":[', { model: primary })));
+  rows.clear();
+  const partial = await advanceGeneration({ ...defaultLabConfig, locale: 'pt-BR' }, { ...initial, attempts: 6 }, [], undefined, {
+    options: { persist: async row => rows.set(row.id, row) },
+    recovery: { registry, cooldowns: memoryCooldowns(), wait: async () => {} },
+  });
+  assert.equal(partial.status, 'partial');
+  assert.equal(partial.attempts, 7);
+  assert.deepEqual(partial.questions, initial.questions);
+  assert.equal(rows.size, 1);
+  const [last] = rows.values();
+  assert.equal(last.parsing.failure, 'possible_truncation');
+  assert.equal(last.failureBudget.packRemaining, 0);
+  assert.equal(last.application.stopReason, 'attempt_budget');
+});

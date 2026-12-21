@@ -87,6 +87,8 @@ it('normalizes seconds/milliseconds reset times and classifies only structured l
       assert.equal(record.rateLimit.retryAt, record.rateLimit.resetAt);
     });
   }
+  assert.equal(rateLimitInfo(429, {provider_name: 'Google AI Studio'}).kind, 'unknown_rate_limit');
+  assert.equal(rateLimitInfo(429, {provider_name: 'Google AI Studio', limit_source: 'openrouter_free_tier_daily'}).kind, 'free_tier_daily');
   const rate = rateLimitInfo(429, {}, { 'retry-after': 'nonsense', 'x-ratelimit-reset': 'nonsense' });
   assert.equal(rate.retryAt, null); assert.equal(rate.kind, 'unknown_rate_limit');
   assert.equal(rateLimitInfo(429, {}, { 'x-ratelimit-limit': '50' }).kind, 'unknown_rate_limit');

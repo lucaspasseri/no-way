@@ -85,6 +85,7 @@ export async function recoverLabBatch({ generate, options, trace, budget, startA
           details = publicDiagnostics(null, error.code);
           throw error;
         }
+        trace.failureBudget(budget - calls, maximum - calls, remaining());
         const code = trace.publicDetails(error.code).code;
         const decision = recoveryFailure(evidence, code, current, now(), config);
         if (evidence.modelFailure) {
@@ -105,7 +106,10 @@ export async function recoverLabBatch({ generate, options, trace, budget, startA
         const alternative = decision.fallback && config.enabled ? available.find(model => !tried.has(model)) : null;
         const retryAt = cooldownUntil(details);
         const delay = Math.max(retryDelay(calls, config, random), retryAt ? retryAt - now() : 0);
-        const retry = decision.retry;
+        // A completed, verified prompt-only response can fail the contract.
+        // Retry only that batch under the same deadline and both attempt caps.
+        const retry = decision.retry || (registry && error.invalidPromptBatch === true
+          && decision.reason === 'content_failure' && evidence.effectiveStatus === 200);
         if (!config.enabled || calls >= maximum || (!alternative && !retry)) {
           outcome = calls >= maximum && (alternative || retry) ? 'budget_exhausted' : decision.cooldown ? 'cooldown' : 'failed';
           trace.recoveryDecision({ action: 'stop', reason: calls >= maximum ? 'attempt_budget' : decision.reason, model: current,

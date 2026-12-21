@@ -61,7 +61,7 @@ export function rateLimitInfo(status, metadata = {}, headers = {}, now = Date.no
   else if (source && /(?:free.*(?:per_day|daily)|(?:per_day|daily).*free)/.test(source)) kind = 'free_tier_daily';
   else if (source?.startsWith('upstream_provider')) kind = 'upstream_provider_capacity';
   else if (status === 402) kind = 'credit_or_budget';
-  else if (status === 429 && (metadata?.provider_name || combined['x-openrouter-error-origin'] === 'provider')) kind = 'upstream_provider_capacity';
+  else if (status === 429 && combined['x-openrouter-error-origin'] === 'provider') kind = 'upstream_provider_capacity';
   let retryAt = null, resetAt = null;
   const retry = combined['retry-after'];
   if (retry && /^\d+(?:\.\d+)?$/.test(retry.trim())) {

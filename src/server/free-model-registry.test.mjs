@@ -83,3 +83,42 @@ it('moves a low-yield model behind an untested alternative and expires stale sco
   clock += 3600001;
   assert.deepEqual((await registry.select()).confirmed, []);
 });
+
+it('routes around a negative-status endpoint only when a verified alternative exists', async () => {
+  const alternate = { ...endpoint, tag: 'alternate' };
+  for (const status of [-5, -2]) {
+    const registry = createFreeRegistry({ fetcher: async url => Response.json({
+      data: url.endsWith('/models') ? [model] : { id, endpoints: [{ ...endpoint, status }, alternate] },
+    }) });
+    const selection = await registry.select();
+    assert.deepEqual(freeProvider(selection, id, 300, 900).only, ['alternate']);
+  }
+});
+
+it('intersects model and provider formats only when alternative validation is enabled', async () => {
+  for (const [parameters, expected] of [
+    [['reasoning','max_tokens','response_format'], 'json_object'],
+    [['reasoning','max_tokens'], 'prompt'],
+    [['max_tokens'], undefined],
+  ]) {
+    for (const allowAlternatives of [true, false]) {
+      const registry = createFreeRegistry({ allowAlternatives, fetcher: async url =>
+        Response.json({ data: url.endsWith('/models') ? [model] :
+          { id, endpoints: [{ ...endpoint, supported_parameters: parameters }] } }) });
+      const result = await registry.select();
+      assert.equal(result.eligible[0]?.format, allowAlternatives ? expected : undefined);
+      assert.equal(result.models.length, Number(Boolean(allowAlternatives && expected)));
+    }
+  }
+});
+
+it('limits compatibility to the configured model while retaining strict routes', async () => {
+  for (const alternativeModel of [id, 'other/model']) {
+    const registry = createFreeRegistry({ allowAlternatives: true, alternativeModel, fetcher: async url =>
+      Response.json({ data: url.endsWith('/models') ? [model] : { id, endpoints: [
+        { ...endpoint, tag: 'prompt', supported_parameters: ['reasoning', 'max_tokens'] }, endpoint,
+      ] } }) });
+    const { eligible } = await registry.select();
+    assert.deepEqual(eligible.map(e => e.format), alternativeModel === id ? ['prompt', 'json_schema'] : ['json_schema']);
+  }
+});

@@ -112,7 +112,7 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
           environment: process.env.NODE_ENV === 'production' ? 'production' : process.env.NODE_ENV === 'test' ? 'test' : 'development',
           startedAt, completedAt: null, durationMs: null, outcome: 'in_flight',
           request: { method: 'POST', endpoint: '/api/v1/responses', models: actualModels,
-            primaryModel: actualModels[0], fallbackModels: actualModels.slice(1), requestedCount: context.requestedCount,
+            strategy: context.strategy ?? 'baseline', primaryModel: actualModels[0], fallbackModels: actualModels.slice(1), requestedCount: context.requestedCount,
             timeoutMs: configuration.timeoutMs, parameters: { maxOutputTokens: configuration.maxOutputTokens, stream: false, store: false,
               reasoningEffort: 'none', requireParameters: Boolean(configuration.responseSchema),
               schemaSHA256: configuration.responseSchema ? createHash('sha256').update(JSON.stringify(configuration.responseSchema)).digest('hex') : null,
@@ -224,7 +224,13 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
         if (record.routing.information === 'unknown') record.routing.information = 'answering_model_only';
       }
     },
-    failure(error, stage, applicationCode) {
+    failureBudget(packRemaining, batchRemaining, remainingMs) {
+      const record = last();
+      if (record?.attemptNumber === currentAttempt) record.failureBudget = {
+        packRemaining, batchRemaining, remainingMs: Math.max(0, Math.floor(remainingMs)),
+      };
+    },
+    failure(error, stage, applicationCode, reason) {
       const record = last(); if (!record) return;
       const category = record.error?.category ?? (['AI_TIMEOUT'].includes(applicationCode) ? 'timeout'
         : ['AI_INVALID_RESPONSE'].includes(applicationCode) ? 'response_parsing' : stage === 'candidate_parsing' ? 'candidate_parsing' : 'provider');
@@ -232,6 +238,7 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
       record.error.applicationCode = applicationCode ?? error?.code ?? null;
       record.error.exceptionName = redactText(error?.name ?? 'Error', secrets);
       record.error.stage = stage;
+      if (stage === 'candidate_parsing' && reason) record.parsing.failure = reason;
       record.outcome = 'failed';
       if (stage === 'sdk' && record.parsing.sdkResponse === 'pending') {
         record.parsing.sdkResponse = !record.http ? 'not_received' : record.parsing.httpJSON === 'invalid' ? 'failed'

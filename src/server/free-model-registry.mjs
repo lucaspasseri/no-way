@@ -5,7 +5,13 @@ const slug = /^[a-z0-9._-]+\/[a-z0-9._:-]+$/i;
 const required = ['structured_outputs', 'response_format', 'max_tokens', 'reasoning'];
 const canDisableReasoning = item => item.reasoning?.mandatory !== true
   && (!Array.isArray(item.reasoning?.supported_efforts) || item.reasoning.supported_efforts.includes('none'));
-const supports = item => canDisableReasoning(item) && Array.isArray(item.supported_parameters) && required.every(parameter => item.supported_parameters.includes(parameter));
+function formatFor(item, allowAlternatives) {
+  const params = item.supported_parameters ?? [];
+  if (!canDisableReasoning(item) || !['max_tokens', 'reasoning'].every(p => params.includes(p))) return null;
+  if (required.every(p => params.includes(p))) return 'json_schema';
+  if (!allowAlternatives) return null;
+  return params.includes('response_format') ? 'json_object' : 'prompt';
+}
 const free = prices => prices && zero(prices.prompt) && zero(prices.completion)
   && Object.entries(prices).every(([key, value]) => key === 'discount' || zero(value));
 
@@ -15,7 +21,7 @@ export function preferences(env = process.env) {
 }
 const unavailable = () => Object.assign(new Error('Free model metadata is temporarily unavailable.'), { code: 'AI_CATALOG_UNAVAILABLE' });
 
-export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now = Date.now, ttl = 60000 } = {}) {
+export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now = Date.now, allowAlternatives = false, alternativeModel, ttl = 60000 } = {}) {
   let snapshot;
   let pending;
   let retryAfter = 0;
@@ -31,7 +37,7 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
     const catalog = await json(base, signal);
     const shortlist = catalog.filter(item => typeof item.id === 'string' && item.id.length <= 200 && slug.test(item.id) && item.architecture?.tokenizer !== 'Router'
       && item.architecture?.input_modalities?.includes('text') && item.architecture?.output_modalities?.includes('text')
-      && free(item.pricing) && supports(item));
+      && free(item.pricing) && formatFor(item, allowAlternatives));
     const preferred = preferences();
     const rotated = [...shortlist.slice(offset), ...shortlist.slice(0, offset)];
     offset = (offset + 8) % Math.max(1, shortlist.length);
@@ -43,8 +49,10 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
       return detail.endpoints.filter(e => e.model_id === model.id && e.status === 0 && free(e.pricing)
         && Number.isSafeInteger(e.context_length) && Number.isSafeInteger(e.max_completion_tokens)
         && (e.max_prompt_tokens == null || Number.isSafeInteger(e.max_prompt_tokens))
-        && supports(e) && typeof e.tag === 'string' && /^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(e.tag))
-        .map(e => ({ model: model.id, tag: e.tag, context: e.context_length, output: e.max_completion_tokens,
+        && formatFor(e, allowAlternatives) && typeof e.tag === 'string' && /^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(e.tag))
+        .map(e => ({ model: model.id, tag: e.tag,
+          ...(allowAlternatives && { format: ['prompt', 'json_object', 'json_schema'].find(f =>
+            [formatFor(e, true), formatFor(model, true)].includes(f)) }), context: e.context_length, output: e.max_completion_tokens,
           input: e.max_prompt_tokens ?? e.context_length }));
     }));
     if (results.length && results.every(result => result.status === 'rejected')) throw unavailable();
@@ -64,7 +72,8 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
           })]);
         } finally { clearTimeout(timer); }
       }
-      const eligible = snapshot.endpoints.filter(e => e.context >= input + output && e.output >= output && e.input >= input);
+      const eligible = snapshot.endpoints.filter(e => (!allowAlternatives || !alternativeModel || e.format === 'json_schema' || e.model === alternativeModel)
+        && e.context >= input + output && e.output >= output && e.input >= input);
       const prefs = preferences();
       const recent = id => {
         const stat = history.get(id);
@@ -100,7 +109,10 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
     },
   };
 }
-export const freeModelRegistry = createFreeRegistry();
+export const freeModelRegistry = createFreeRegistry({
+  alternativeModel: 'nvidia/nemotron-3.5-lightning:free',
+  allowAlternatives: process.env.NODE_ENV === 'development' && process.env.LAB_FREE_COMPATIBILITY === 'true',
+});
 
 export function inputCapacity({ prompt, responseSchema }) {
   return Buffer.byteLength(prompt) + Buffer.byteLength(JSON.stringify(responseSchema)) + 256;
