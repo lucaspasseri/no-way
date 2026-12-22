@@ -125,7 +125,8 @@ it('distinguishes invalid candidate JSON from structurally invalid questions', a
   await t.test('question screening', async child => {
     const { record, data } = await generate(child, async () => Response.json(openrouterResponse(JSON.stringify({ candidates: [{ ...labCandidates[0], answer: -1 }] }))));
     assert.equal(record.outcome, 'validation_failed'); assert.equal(record.http.status, 200); assert.equal(record.error.category, 'validation');
-    assert.deepEqual(record.validation, { received: 1, accepted: 0, rejected: 1, reasons: { INVALID_CANDIDATE: 1 } });
+    assert.deepEqual(record.validation, { received: 1, accepted: 0, rejected: 1, reasons: { INVALID_CANDIDATE: 1 },
+      failures: [{ stage: "candidate", category: "validation", reason: "INVALID_CANDIDATE", message: "Invalid candidate fields." }] });
     assert.equal(data.lastError, null); assert.equal(data.rejected, 1);
   });
 });

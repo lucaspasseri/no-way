@@ -149,3 +149,38 @@ it('restores strict priority after rediscovery despite fallback yield and ranks 
   clock += 61000;
   assert.deepEqual((await registry.select()).models, [other, id, lightning]);
 });
+
+it('pins the strict NVIDIA exception between healthy routes and development Lightning across refreshes', async () => {
+  const superId = 'nvidia/nemotron-3.5-super-vl:free';
+  const lightning = 'nvidia/nemotron-3.5-lightning:free';
+  const special = { ...endpoint, model_id: superId, tag: 'nvidia', status: -2 };
+  let routes = [special], healthy = true;
+  const fetcher = async url => {
+    const catalog = [model, { ...model, id: superId }, { ...model, id: lightning }];
+    if (url.endsWith('/models')) return Response.json({ data: catalog });
+    const item = catalog.find(m => url.endsWith('/' + m.id + '/endpoints'));
+    const endpoints = item.id === superId ? routes : [{ ...endpoint, model_id: item.id,
+      tag: 'nvidia', status: healthy || item.id === lightning ? 0 : -2 }];
+    return Response.json({ data: { id: item.id, endpoints } });
+  };
+  const registry = createFreeRegistry({ fetcher, ttl: 0, allowAlternatives: true, alternativeModel: lightning });
+  registry.observe(lightning, 2, 2, true);
+  registry.observe(superId, 2, 2, true);
+  registry.observe(id, 0, 2, true);
+  assert.deepEqual((await registry.select()).models, [id, superId, lightning]);
+  healthy = false;
+  assert.deepEqual((await createFreeRegistry({ fetcher }).select()).models, [superId]);
+  assert.deepEqual((await registry.select()).models, [superId, lightning]);
+  for (const patch of [{ tag: 'nvidia/other' }, { model_id: id }, { status: -1 }, { status: -5 },
+    { pricing: { ...pricing, request: '1' } }, { reasoning: { mandatory: true } },
+    { supported_parameters: ['reasoning', 'max_tokens'] }]) {
+    routes = [{ ...special, ...patch }];
+    assert.deepEqual((await registry.select()).models, [lightning]);
+  }
+  routes = [special, { ...special, status: 0, tag: 'healthy' }];
+  const selected = await createFreeRegistry({ fetcher }).select();
+  assert.deepEqual(freeProvider(selected, superId, 100, 200).only, ['healthy']);
+  healthy = true;
+  routes = [special];
+  assert.deepEqual((await registry.select()).models, [id, superId, lightning]);
+});

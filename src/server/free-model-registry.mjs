@@ -1,5 +1,7 @@
 // Public catalog information only. No credentials or inference probes.
 const base = 'https://openrouter.ai/api/v1/models';
+const lightning = 'nvidia/nemotron-3.5-lightning:free';
+const nemotron = 'nvidia/nemotron-3.5-super-vl:free';
 const zero = value => value === 0 || (typeof value === 'string' && /^0(?:\.0+)?$/.test(value));
 const slug = /^[a-z0-9._-]+\/[a-z0-9._:-]+$/i;
 const required = ['structured_outputs', 'response_format', 'max_tokens', 'reasoning'];
@@ -37,7 +39,7 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
     const catalog = await json(base, signal);
     const shortlist = catalog.filter(item => typeof item.id === 'string' && item.id.length <= 200 && slug.test(item.id) && item.architecture?.tokenizer !== 'Router'
       && item.architecture?.input_modalities?.includes('text') && item.architecture?.output_modalities?.includes('text')
-      && free(item.pricing) && formatFor(item, allowAlternatives));
+      && (item.id !== lightning || allowAlternatives) && free(item.pricing) && formatFor(item, allowAlternatives));
     const preferred = preferences();
     const rotated = [...shortlist.slice(offset), ...shortlist.slice(0, offset)];
     offset = (offset + 8) % Math.max(1, shortlist.length);
@@ -47,11 +49,13 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
     const results = await Promise.allSettled(checked.map(async model => {
       const detail = await json(base + '/' + model.id + '/endpoints', signal);
       if (detail.id !== model.id) return [];
-      return detail.endpoints.filter(e => e.model_id === model.id && e.status === 0 && free(e.pricing)
+      return detail.endpoints.filter(e => e.model_id === model.id && free(e.pricing)
+        && (e.status === 0 || (e.status === -2 && model.id === nemotron && e.tag === 'nvidia'
+          && formatFor(model, false) && formatFor(e, false)))
         && Number.isSafeInteger(e.context_length) && Number.isSafeInteger(e.max_completion_tokens)
         && (e.max_prompt_tokens == null || Number.isSafeInteger(e.max_prompt_tokens))
         && formatFor(e, allowAlternatives) && typeof e.tag === 'string' && /^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(e.tag))
-        .map(e => ({ model: model.id, tag: e.tag,
+        .map(e => ({ model: model.id, tag: e.tag, status: e.status,
           ...(allowAlternatives && { format: ['prompt', 'json_object', 'json_schema'].find(f =>
             [formatFor(e, true), formatFor(model, true)].includes(f)) }), context: e.context_length, output: e.max_completion_tokens,
           input: e.max_prompt_tokens ?? e.context_length }));
@@ -78,7 +82,11 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
       // A model uses one request adapter. Never expose a prompt route alongside
       // a usable strict endpoint for that model.
       const strict = new Set(capable.filter(e => !allowAlternatives || e.format === 'json_schema').map(e => e.model));
-      const eligible = capable.filter(e => !strict.has(e.model) || !allowAlternatives || e.format === 'json_schema');
+      // Pin the best capable endpoint before ranking models and selecting a provider.
+      const priority = e => e.model === lightning || (e.format && e.format !== 'json_schema') ? 2 : e.status === -2 ? 1 : 0;
+      const eligible = capable.filter(e => !strict.has(e.model) || !allowAlternatives || e.format === 'json_schema')
+        .sort((a,b) => priority(a) - priority(b));
+      const tiers = new Map(eligible.map(e => [e.model, priority(e)]).reverse());
       const prefs = preferences();
       const recent = id => {
         const stat = history.get(id);
@@ -88,7 +96,7 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
       const rank = id => prefs.includes(id) ? prefs.indexOf(id) : Infinity;
       const latency = id => recent(id)?.latency ?? Infinity;
       const models = [...new Set(eligible.map(e => e.model))].sort((a,b) =>
-        Number(strict.has(b)) - Number(strict.has(a)) || score(b) - score(a) || rank(a) - rank(b) || latency(a) - latency(b));
+        tiers.get(a) - tiers.get(b) || score(b) - score(a) || rank(a) - rank(b) || latency(a) - latency(b));
       return { models, discovered: snapshot.discovered, eligible, expires: snapshot.expires,
         excluded: snapshot.discovered.filter(id => !models.includes(id)).map(id => ({ id,
           reason: !snapshot.checked.includes(id) ? 'Endpoint check deferred' : snapshot.endpoints.some(e => e.model === id)
@@ -115,7 +123,7 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
   };
 }
 export const freeModelRegistry = createFreeRegistry({
-  alternativeModel: 'nvidia/nemotron-3.5-lightning:free',
+  alternativeModel: lightning,
   allowAlternatives: process.env.NODE_ENV === 'development' && process.env.LAB_FREE_COMPATIBILITY === 'true',
 });
 

@@ -251,9 +251,9 @@ export function createLabTrace(context, { persist = saveTrace } = {}) {
       if (record) record.parsing.prompt = { received, invalid, ...(invalid && { lastFailure: reason }) };
     },
     candidatesParsed(count) { const record = last(); if (record) { record.parsing.candidates = 'parsed'; record.validation.received = count; } },
-    validated({ received, accepted, rejected, reasons }) {
+    validated({ received, accepted, rejected, reasons, failures = [] }) {
       const record = last(); if (!record) return;
-      record.validation = { received, accepted, rejected, reasons };
+      record.validation = { received, accepted, rejected, reasons, ...(failures.length && { failures }) };
       record.outcome = rejected ? (accepted ? 'partial_validation' : 'validation_failed') : received ? 'accepted' : 'empty_batch';
       if (rejected) record.error = { category: 'validation', code: 'QUESTIONS_REJECTED', stage: 'validation' };
     },

@@ -1,3 +1,4 @@
+import { redactText } from '../lib/openrouter-trace-safety.mjs';
 import seedQuestions from '../../db/seed/questions.json' with { type: 'json' };
 import { createLabTrace } from '../lib/openrouter-tracing.mjs';
 import { localizationDuplicateTexts } from './question-localization.mjs';
@@ -47,9 +48,27 @@ function generationFailure(error, remaining) {
   return { code, message: failureMessages[code] + recovery };
 }
 
+const validationCodes = new Set(['WRONG_LOCALE', 'INVALID_MEASUREMENT', 'AMBIGUOUS_UNIT', 'INCOMPATIBLE_UNIT',
+  'UNSAFE_CONVERSION', 'MISSING_MEASUREMENT', 'INVALID_CANDIDATE', 'AMBIGUOUS_QUESTION', 'IMPRECISE_QUESTION',
+  'MISSING_UNIT', 'REFERENCE_DATE_REQUIRED', 'DUPLICATE_QUESTION', 'DUPLICATE_FACT']);
+
+export function screeningFailure(error, { stage }) {
+  const rule = Object.hasOwn(screeningReasons, error?.message) ? screeningReasons[error.message] : null;
+  const reason = rule ?? (validationCodes.has(error?.code) ? error.code : null);
+  // Never serialize arbitrary exception text, stacks or candidate values.
+  if (!reason) return { stage, category: 'application', reason: 'SCREENING_EXCEPTION',
+    message: error instanceof TypeError ? 'Unexpected type error during screening.' : 'Unexpected screening exception.' };
+  return { stage, category: 'validation', reason,
+    message: reason === 'INVALID_CANDIDATE' ? 'Invalid candidate fields.' : redactText(error.message).slice(0, 200) };
+}
+
 // These checks screen obvious defects; they do not certify factual accuracy.
-export function screenLabCandidate(input, existing, config) {
-  const question = validateCandidate(screenLocalization(input, config), existing);
+export function screenLabCandidate(input, existing, config, diagnostic = {}) {
+  diagnostic.stage = 'localization';
+  const localized = screenLocalization(input, config);
+  diagnostic.stage = 'candidate';
+  const question = validateCandidate(localized, existing);
+  diagnostic.stage = 'pack_rules';
   if (config.topicMode === 'categories' && !config.categories.includes(question.category)) throw new Error('Wrong category');
   if (config.difficulty !== 'mixed' && question.difficulty !== config.difficulty) throw new Error('Wrong difficulty');
   if (/\b(roughly|approximately|estimated|estimate|on average|average|most popular|largest|smallest|fastest|oldest|tallest|richest|net worth|followers|subscribers|aproximadamente|estimado|estimada|em média|média|maior|menor|mais rápido|mais antigo|mais alto|mais rico|seguidores|inscritos)\b/i.test(question.question)) throw new Error('Unstable or ambiguous');
@@ -102,27 +121,31 @@ export async function advanceGeneration(config, data, existing, generate = gener
         budget: maxAttempts(config.count) - data.attempts, trace, startAttempt: data.attempts + 1 });
       batch = result.batch; next.attempts += result.calls;
     } else batch = await generate(parameters);
-    const before = next.questions.length, rejectedBefore = next.rejected, reasons = {};
+    const before = next.questions.length, rejectedBefore = next.rejected, reasons = {}, failures = [];
     const received = batch.candidates.length + (batch.invalidSiblings ?? 0);
     if (batch.invalidSiblings) {
       next.rejected += batch.invalidSiblings;
       reasons.INVALID_CANDIDATE = batch.invalidSiblings;
     }
     for (const candidate of batch.candidates) {
+      const diagnostic = {};
       try {
-        const accepted = screenLabCandidate(candidate, localizationDuplicateTexts([...existing, ...next.questions], config.locale), config);
+        const accepted = screenLabCandidate(candidate, localizationDuplicateTexts([...existing, ...next.questions], config.locale), config, diagnostic);
+        diagnostic.stage = 'assembly';
         next.questions.push({ ...accepted, locale: config.locale ?? 'en', unitSystem: config.unitSystem ?? 'original', id: next.questions.length + 1, origin: 'ai', status: 'generated',
           verification: 'unverified', model: batch.model, generatedAt: new Date().toISOString() });
       } catch (error) {
         next.rejected += 1;
-        const code = /^[A-Z][A-Z_]{1,63}$/.test(error?.code ?? '') ? error.code : screeningReasons[error?.message] ?? 'SCREENING_REJECTED';
+        const failure = screeningFailure(error, diagnostic);
+        failures.push(failure);
+        const code = failure.reason;
         reasons[code] = (reasons[code] ?? 0) + 1;
       }
     }
     const compatible = batch.compatible === true && Boolean(modelId(batch.model));
     recovery?.registry?.observe(batch.model, next.questions.length - before, received, compatible, trace.recoveryEvidence().durationMs);
     if (compatible && next.discovery && !next.discovery.confirmed.includes(batch.model)) next.discovery.confirmed.push(batch.model);
-    trace?.validated({ received, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons });
+    trace?.validated({ received, accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons, failures });
     next.models = trace.publicModels();
     next.lastBatch = { batchNumber, attemptNumber: next.attempts, received,
       accepted: next.questions.length - before, rejected: next.rejected - rejectedBefore, reasons };
