@@ -160,3 +160,5 @@ to the browser that created them, expire after 24 hours and remain unverified.
 - [Localization and measurement handling](docs/localization.md)
 - [Design system](docs/design-system.md) · [Dataset audit](docs/question-curation-report.md)
 - [Development and operations](docs/development.md) · [Demo recording](docs/demos.md)
+
+[Verified gameplay, reporting, evidence and upgrade guide](docs/verified-release.md)
