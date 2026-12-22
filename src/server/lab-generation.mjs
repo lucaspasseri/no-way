@@ -116,8 +116,14 @@ export async function advanceGeneration(config, data, existing, generate = gener
         next.discovery = { discovered: selection.discovered, eligible: selection.models, excluded: selection.excluded ?? [], confirmed: [...selection.confirmed] };
         if (!selection.models.length) throw Object.assign(new Error(failureMessages.AI_NO_FREE_MODEL), { code: 'AI_NO_FREE_MODEL' });
       }
+      // Reuse a productive route only within this pack. Discovery still gates
+      // eligibility and recovery checks shared cooldowns before every dispatch.
+      const previous = data.lastBatch?.accepted > 0 && data.models?.successful;
+      const models = limits.enabled && selection?.models.includes(previous)
+        ? [previous, ...selection.models.filter(model => model !== previous)]
+        : selection?.models;
       const result = await recoverLabBatch({ ...recovery, generate, options: { ...parameters, selection },
-        models: selection?.models, config: { ...limits, maxDurationMs: Math.max(1, Math.floor(limits.maxDurationMs - (performance.now() - started))) },
+        models, config: { ...limits, maxDurationMs: Math.max(1, Math.floor(limits.maxDurationMs - (performance.now() - started))) },
         budget: maxAttempts(config.count) - data.attempts, trace, startAttempt: data.attempts + 1 });
       batch = result.batch; next.attempts += result.calls;
     } else batch = await generate(parameters);
