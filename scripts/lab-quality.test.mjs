@@ -5,7 +5,7 @@ import { screenLabCandidate } from '../src/server/lab-generation.mjs';
 
 it('replays reviewed candidates with their original preceding pack questions', () => {
   const packs = new Map();
-  const rejected = [], controls = [];
+  const rejected = [], controls = [], uncertainYears = [];
   for (const { pack, review, candidate } of rows) {
     const prior = packs.get(pack) ?? [];
     const clean = !Object.values(review).includes(false);
@@ -13,9 +13,15 @@ it('replays reviewed candidates with their original preceding pack questions', (
     try {
       screenLabCandidate(candidate, prior, { locale: candidate.locale, difficulty: 'mixed' });
     } catch (error) {
-      assert.equal(error.code, 'INVALID_MEASUREMENT', review.id);
+      if (error.message === 'Unstable or ambiguous') {
+        assert.equal(review.unambiguous, false, review.id);
+        assert.equal(review.correct, false, review.id);
+        uncertainYears.push(review.id);
+      } else {
+        assert.equal(error.code, 'INVALID_MEASUREMENT', review.id);
+        rejected.push(review.id);
+      }
       assert.equal(review.measurementAccurate, false, review.id);
-      rejected.push(review.id);
     }
     prior.push(candidate);
     packs.set(pack, prior);
@@ -24,6 +30,7 @@ it('replays reviewed candidates with their original preceding pack questions', (
   assert.equal(rows.length, 234);
   assert.equal(controls.length, 108);
   assert.equal(rejected.length, 5);
+  assert.deepEqual(uncertainYears, ['9059923557dc9485', 'cc4096903ab030ed']);
 });
 
 it('distinguishes measured quantities from counts of objects with measurements', () => {
