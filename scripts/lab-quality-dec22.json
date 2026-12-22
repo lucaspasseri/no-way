@@ -1,0 +1,272 @@
+{
+  "source": "docs/lab-review-2026-12-22.md",
+  "reviewDate": "2026-12-22",
+  "replayable": false,
+  "rows": [
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 1,
+      "answerDisplay": "7 sides",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. Definition of heptagon. Regularity is unnecessary."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 2,
+      "answerDisplay": "300",
+      "originallyAccepted": true,
+      "assessment": "Reject",
+      "failures": [
+        "date",
+        "context",
+        "topic"
+      ],
+      "evidence": "Reject. The era appears only in the explanation. An approximate ancient date cannot support an exact publication year. The history question also misses the intended geometry skill."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 3,
+      "answerDisplay": "10 m",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. 6² + 8² = 100 square metres. The explanation would read better with a square root symbol."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 4,
+      "answerDisplay": "5 cm",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. A square with perimeter 20 cm has four equal sides."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 5,
+      "answerDisplay": "5 angles",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. One per pentagon vertex."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 6,
+      "answerDisplay": "300",
+      "originallyAccepted": true,
+      "assessment": "Reject",
+      "failures": [
+        "date",
+        "context",
+        "topic",
+        "duplicate"
+      ],
+      "evidence": "Reject. Same claim as 2 with a different description of Euclid."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 7,
+      "answerDisplay": "20 vertices",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. Twelve pentagons give 60 corner incidences, three per vertex. The supplied explanation does not establish the number."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 8,
+      "answerDisplay": "12 faces",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass by definition. Distinct from 7 but repeats the solid."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 9,
+      "answerDisplay": "5 cm",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. 5³ = 125 cm³ for a side measured in cm."
+    },
+    {
+      "topic": "Geometria elementar",
+      "locale": "pt-BR",
+      "number": 10,
+      "answerDisplay": "10 sides",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass by definition. Repeats the skill in 1."
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 1,
+      "answerDisplay": "6,792 km",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass at whole-kilometre precision for the equatorial diameter. [NASA Mars quick facts](https://mars.nasa.gov/files/resources/Planet-Mars-Quick-Facts_Mars-nasa-gov.pdf)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 2,
+      "answerDisplay": "2015",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass. Impact on April 30. [NASA MESSENGER](https://science.nasa.gov/mission/messenger/)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 3,
+      "answerDisplay": "95 moons",
+      "originallyAccepted": true,
+      "assessment": "Reject",
+      "failures": [
+        "outdated",
+        "context"
+      ],
+      "evidence": "Reject. Undated changing count. [NASA Jupiter moons](https://science.nasa.gov/jupiter/jupiter-moons/) lists 115 recognized satellites at review."
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 4,
+      "answerDisplay": "464 °C",
+      "originallyAccepted": true,
+      "assessment": "Revise",
+      "failures": [
+        "context"
+      ],
+      "evidence": "Revise. The value is an average and the question omits that qualifier. [NASA Venus fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 5,
+      "answerDisplay": "8 planets",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass under the stated definition. [NASA planets](https://science.nasa.gov/solar-system/planets/)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 6,
+      "answerDisplay": "88 Earth days",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass to the nearest day. [NASA comparison table](https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 7,
+      "answerDisplay": "9.58 AU",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass at the cited table precision. [NASA mean distances](https://science.nasa.gov/learn/basics-of-space-flight/chapter1-2/)"
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 8,
+      "answerDisplay": "92 bar",
+      "originallyAccepted": true,
+      "assessment": "Unverified",
+      "failures": [
+        "unit",
+        "evidence"
+      ],
+      "evidence": "Unverified as a maximum. [NASA comparison table](https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html) gives surface pressure. A multiple of Earth pressure also differs from a value in bars."
+    },
+    {
+      "topic": "Solar System",
+      "locale": "en",
+      "number": 9,
+      "answerDisplay": "384,400 km",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass for the mean centre-to-centre distance. [NASA Moon comparison](https://science.nasa.gov/moon/by-the-numbers/)"
+    },
+    {
+      "topic": "Geografia brasileira",
+      "locale": "pt-BR",
+      "number": 1,
+      "answerDisplay": "1,559,158.91 km²",
+      "originallyAccepted": true,
+      "assessment": "Reject",
+      "failures": [
+        "edition",
+        "context"
+      ],
+      "evidence": "Reject as undated. [IBGE’s 2025 area](https://www.ibge.gov.br/en/cities-and-states/am/.html) is 1,558,704.331 km². The explanation gives no edition."
+    },
+    {
+      "topic": "Geografia brasileira",
+      "locale": "pt-BR",
+      "number": 2,
+      "answerDisplay": "1669",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass for the [municipal founding convention](https://www2.manaus.am.gov.br/docs/portal/secretarias/fme/Documento%20Base%20PME%20junho%202015.pdf#page=16). More local history than geography."
+    },
+    {
+      "topic": "Geografia brasileira",
+      "locale": "pt-BR",
+      "number": 3,
+      "answerDisplay": "1817",
+      "originallyAccepted": true,
+      "assessment": "Reject",
+      "failures": [
+        "ambiguity"
+      ],
+      "evidence": "Reject as ambiguous. [Alagoas’s cultural department](https://cultura.al.gov.br/municipios/bandeiras-e-brasoes/brasoes-de-alagoas/o-brasao-de-alagoas) associates 1817 with provincial status. The question asks about statehood."
+    },
+    {
+      "topic": "Geografia brasileira",
+      "locale": "pt-BR",
+      "number": 4,
+      "answerDisplay": "884 km",
+      "originallyAccepted": true,
+      "assessment": "Unverified",
+      "failures": [
+        "conflict",
+        "context"
+      ],
+      "evidence": "Unverified. [DNIT](https://www.gov.br/dnit/pt-br/assuntos/portais-tematicos/br-319-am-ro/noticias/47-anos-da-br-319) reports 885 km. The explanation claims a fixed length without endpoints or survey edition sufficient to settle the discrepancy."
+    },
+    {
+      "topic": "Geografia brasileira",
+      "locale": "pt-BR",
+      "number": 5,
+      "answerDisplay": "92 municipalities",
+      "originallyAccepted": true,
+      "assessment": "Pass",
+      "failures": [],
+      "evidence": "Pass at review. [CEPERJ](https://www.rj.gov.br/ceperj/historico-caracteristicas) confirms the count."
+    }
+  ]
+}
