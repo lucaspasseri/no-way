@@ -349,30 +349,34 @@ it('salvages only strict prompt siblings and still rejects broken envelopes', as
   }
 });
 
-it('keeps the productive fallback across batches after upstream 429 expiry', async t => {
-  const models = [primary, fallback], routes = [];
-  const selection = { models, confirmed: [], expires: Date.now() + 60000,
-    eligible: models.map(model => ({ model, tag: 'fixture', format: 'json_schema',
-      context: 50000, input: 50000, output: 8000 })) };
-  let now = Date.now(), offset = 0;
-  const tracing = { options: { persist: async () => {} }, recovery: {
-    registry: { select: async () => selection, observe() {} }, cooldowns: memoryCooldowns(),
-    now: () => now, wait: async () => {} } };
-  t.mock.method(globalThis, 'fetch', async request => {
-    const { model } = await request.json();
-    routes.push(model);
-    if (model === primary) return httpError(429, { limit_source: 'upstream_provider_shared_pool',
-      provider_name: 'Provider' }, { 'Retry-After': '1' });
-    const candidates = labCandidates.slice(offset, offset + 2);
-    offset += 2;
-    return Response.json(openrouterResponse(JSON.stringify({ candidates }), { model }));
+for (const rejectedFirst of [false, true]) {
+  it(`keeps the fallback after upstream 429 expiry (first batch rejected: ${rejectedFirst})`, async t => {
+    const models = [primary, fallback], routes = [];
+    const selection = { models, confirmed: [], expires: Date.now() + 60000,
+      eligible: models.map(model => ({ model, tag: 'fixture', format: 'json_schema',
+        context: 50000, input: 50000, output: 8000 })) };
+    let now = Date.now(), offset = 0;
+    const tracing = { options: { persist: async () => {} }, recovery: {
+      registry: { select: async () => selection, observe() {} }, cooldowns: memoryCooldowns(),
+      now: () => now, wait: async () => {} } };
+    t.mock.method(globalThis, 'fetch', async request => {
+      const { model } = await request.json();
+      routes.push(model);
+      if (model === primary) return httpError(429, { limit_source: 'upstream_provider_shared_pool',
+        provider_name: 'Provider' }, { 'Retry-After': '1' });
+      const candidates = labCandidates.slice(offset, offset + 2);
+      offset += 2;
+      return Response.json(openrouterResponse(JSON.stringify({ candidates }), { model }));
+    });
+    let pack = { questions: [], attempts: 0, rejected: 0, status: 'generating', reports: [] };
+    for (let i = 0; i < 5; i++) {
+      const existing = rejectedFirst && i === 0 ? labCandidates.slice(0, 2) : [];
+      pack = await advanceGeneration(defaultLabConfig, pack, existing, undefined, tracing);
+      if (i === 0 && rejectedFirst) assert.equal(pack.lastBatch.accepted, 0);
+      now += 60000;
+    }
+    assert.deepEqual(routes, [primary, fallback, fallback, fallback, fallback, fallback]);
+    assert.equal(pack.questions.length, rejectedFirst ? 8 : 10);
+    assert.equal(pack.attempts, 6);
   });
-  let pack = { questions: [], attempts: 0, rejected: 0, status: 'generating', reports: [] };
-  for (let i = 0; i < 5; i++) {
-    pack = await advanceGeneration(defaultLabConfig, pack, [], undefined, tracing);
-    now += 60000;
-  }
-  assert.deepEqual(routes, [primary, fallback, fallback, fallback, fallback, fallback]);
-  assert.equal(pack.questions.length, 10);
-  assert.equal(pack.attempts, 6);
-});
+}

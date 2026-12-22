@@ -118,7 +118,11 @@ export async function advanceGeneration(config, data, existing, generate = gener
       }
       // Reuse a productive route only within this pack. Discovery still gates
       // eligibility and recovery checks shared cooldowns before every dispatch.
-      const previous = data.lastBatch?.accepted > 0 && data.models?.successful;
+      // A completed fallback also proves availability when screening rejects
+      // every candidate. Give it one more batch after a model-specific 429.
+      const recovered = data.recovery?.outcome === 'completed' && data.recovery.steps?.some(
+        step => step.action === 'fallback' && step.reason === 'model_rate_limit');
+      const previous = (data.lastBatch?.accepted > 0 || recovered) && data.models?.successful;
       const models = limits.enabled && selection?.models.includes(previous)
         ? [previous, ...selection.models.filter(model => model !== previous)]
         : selection?.models;
