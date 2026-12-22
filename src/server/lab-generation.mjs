@@ -65,6 +65,31 @@ export function screeningFailure(error, { stage }) {
     message: reason === 'INVALID_CANDIDATE' ? 'Invalid candidate fields.' : redactText(error.message).slice(0, 200) };
 }
 
+// Normalize possession syntax only. Keep every subject and property qualifier.
+function countKey(text) {
+  const wording = text.toLowerCase().trim();
+  const direct = /^quant[oa]s ([\p{L} ]+) (?:tem|possui) (?:um|uma) ([\p{L} ]+)\?$/u.exec(wording);
+  if (direct) return [direct[1], direct[2]].join('|');
+  const fronted = /^(?:no|na) ([\p{L} ]+), quant[oa]s ([\p{L} ]+) (?:ele|ela) (?:tem|possui)\?$/u.exec(wording);
+  if (fronted) return [fronted[2], fronted[1]].join('|');
+}
+
+function checkPrecision({ question, explanation, answer, unit }, locale) {
+  const exactYear = /\b(?:what year|which year|em que ano|em qual ano)\b/i.test(question);
+  if (/^(?:years?|anos?)$/i.test(unit)
+      && /\b(?:in the year|no ano(?: de)?)\s+\d+.*\b(?:how many|quant[oa]s)\s/iu.test(question)
+      && !/\b(?:how many|quant[oa]s)\b.*\b(?:years?|anos?)\b/i.test(question)) {
+    throw questionError('INVALID_MEASUREMENT', 'A calendar reference cannot serve as the unit of an object count.');
+  }
+  const rounded = /\b(?:nearest|rounded to|decimal places?|arredondad[oa]s?|casas? decimais)\b/i.test(question);
+  const estimates = /\b(?:about|around|circa|roughly|approximately|por volta de|cerca de|aproximadamente)\s+(\d+(?:[.,]\d+)*)(?![\d/]|[.,]\d)/gi;
+  for (const [, value] of explanation.matchAll(estimates)) {
+    if (parseNumber(value, locale) !== answer) continue;
+    if (exactYear) throw new Error('Unstable or ambiguous');
+    if (!rounded) throw questionError('IMPRECISE_QUESTION', 'The explanation estimates the answer. Specify rounding or use an exact fact.');
+  }
+}
+
 // These checks screen obvious defects; they do not certify factual accuracy.
 export function screenLabCandidate(input, existing, config, diagnostic = {}) {
   diagnostic.stage = 'localization';
@@ -72,11 +97,11 @@ export function screenLabCandidate(input, existing, config, diagnostic = {}) {
   diagnostic.stage = 'candidate';
   const question = validateCandidate(localized, existing);
   diagnostic.stage = 'pack_rules';
-  // Exact-year prompts cannot be justified by an approximate date.
-  if (/\b(?:what year|which year|em que ano|em qual ano)\b/i.test(question.question)) {
-    const dates = question.explanation.matchAll(/\b(?:around|circa|approximately|por volta de|cerca de|aproximadamente)\s+(\d+)\b/gi);
-    for (const [, year] of dates) {
-      if (Number(year) === question.answer) throw new Error('Unstable or ambiguous');
+  checkPrecision(question, config.locale);
+  if (config.locale === 'pt-BR' && question.unit === 'count') {
+    const key = countKey(question.question);
+    if (key && existing.some(row => countKey(row.question) === key)) {
+      throw questionError('DUPLICATE_QUESTION', 'This count repeats the same subject and property.');
     }
   }
   if (config.topicMode === 'categories' && !config.categories.includes(question.category)) throw new Error('Wrong category');

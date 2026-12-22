@@ -49,6 +49,7 @@ const changes = {
   '0:3': { INVALID_MEASUREMENT: 2 },
   '2:4': { INVALID_MEASUREMENT: 1 },
   '5:3': { INVALID_MEASUREMENT: 1 },
+  '7:4': { IMPRECISE_QUESTION: 1 },
 };
 
 it('replays the first 53 successful responses with versioned screening and only bounded prompt suffixes', async t => {
@@ -94,7 +95,7 @@ it('replays the first 53 successful responses with versioned screening and only 
         expected.rejected += count;
         expected.reasons[reason] = (expected.reasons[reason] ?? 0) + count;
       }
-      assert.deepEqual(state.lastBatch, expected);
+      assert.deepEqual(state.lastBatch, expected, [i,j].join(':'));
       if (!state.lastBatch.reasons.DUPLICATE_QUESTION) assert.equal(state.reminder, '');
       if (i === 4 && sample === pack.samples[3]) assert.equal(state.reminder, '');
       successes++;
