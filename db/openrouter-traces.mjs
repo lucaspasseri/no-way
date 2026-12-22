@@ -9,7 +9,7 @@ export function getTracePool() {
   // Independent of the pack transaction: diagnostic rows survive its rollback.
   // A small, bounded pool avoids waiting behind long-running generation locks.
   tracePool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 2,
-    connectionTimeoutMillis: 750, statement_timeout: 750, query_timeout: 1000,
+    connectionTimeoutMillis: 2500, statement_timeout: 750, query_timeout: 1000,
     idleTimeoutMillis: 10000, allowExitOnIdle: true });
   tracePool.on('error', () => console.error('OpenRouter trace connection failed.'));
   if (process.env.NODE_ENV === 'development') globalThis.__noWayTracePostgresPool = tracePool;
