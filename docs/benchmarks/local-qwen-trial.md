@@ -1,0 +1,5 @@
+# Optional local trial · 21 December 2026
+
+Keep as an optional future alternative. Apple M1 Max, 64 GiB unified memory, 309 GiB free disk. Verified official Ollama 0.40.25 CLI archive, temporary loopback-only server with cloud disabled, one Qwen3 4B download (2.5 GB). Runtime reported 3.2 GB loaded on GPU with 4096 context. No production integration.
+
+A temporary Node fetch harness passed the baseline candidateRequest prompt, eight public exclusions and JSON schema to chat with thinking and streaming off, 1200 predicted tokens and two world history candidates. Four alternating English and Brazilian Portuguese requests took 56.5, 60.2, 60.5 and 56.2 seconds at 19.9–22.4 output tokens per second. Each hit 1200 tokens and failed JSON.parse with trailing content, before validation or duplicate screening. No usable sample for factual or language quality. This is slower than the historical 15.15-second Lightning truncation. Installation was straightforward but this configuration cannot support repeated valid experiments. No further tuning performed.

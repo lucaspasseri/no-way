@@ -96,3 +96,53 @@ it('exercises private packs, quotas, atomic generation, expiry, reports and serv
     assert.equal((await db.pool.query('SELECT count(*)::integer AS n FROM public.questions')).rows[0].n, 200);
   });
 });
+
+it('keeps private facts across pack expiry and serializes generation for a player/topic', { timeout: 60000 }, async t => {
+  const db = await temporaryPostgres();
+  t.after(db.close);
+  const owner = 'memory-owner';
+  const topic = { ...defaultLabConfig, topicMode: 'custom', topic: 'Solid geometry' };
+  const otherOwner = 'other-owner';
+  const fact = 'octahedron face count';
+  const requests = [];
+  let respond = async () => ({ candidates: [labCandidates[0]], factLabels: [fact], model: 'fixture/model' });
+  const service = createLabService({ pool: () => db.pool, options: async () => ({ categories: [] }),
+    strategy: 'topic-memory', generate: async options => { requests.push(options); return respond(); } });
+  const first = await service.create(randomUUID(), owner, topic);
+  const concurrent = await service.create(randomUUID(), owner, { ...topic, topic: 'SOLID   GEOMETRY' });
+  let release, entered;
+  const started = new Promise(resolve => { entered = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const normal = respond;
+  respond = async () => { entered(); await gate; return normal(); };
+  const inFlight = service.advance(first.id, owner, 0);
+  await started;
+  try { await assert.rejects(service.advance(concurrent.id, owner, 0), { code: 'LAB_BUSY' }); }
+  finally { release(); }
+  const saved = await inFlight;
+  assert.equal(saved.accepted, 1);
+  assert.ok(!('facts' in saved));
+  assert.deepEqual(requests[0].facts, []);
+
+  await db.pool.query("UPDATE public.question_lab_packs SET expires_at = now() - interval '1 second' WHERE id = $1", [first.id]);
+  const isolated = await service.create(randomUUID(), otherOwner, topic);
+  const { rows: [{ count }] } = await db.pool.query('SELECT count(*)::integer AS count FROM public.question_lab_packs WHERE id = $1', [first.id]);
+  assert.equal(count, 0);
+  respond = async () => ({ candidates: [], factLabels: [], model: 'fixture/model' });
+  await service.advance(isolated.id, otherOwner, 0);
+  assert.deepEqual(requests.at(-1).facts, []);
+  const differentTopic = await service.create(randomUUID(), owner, { ...topic, topic: 'Railroads' });
+  await service.advance(differentTopic.id, owner, 0);
+  assert.deepEqual(requests.at(-1).facts, []);
+
+  respond = normal;
+  const duplicate = await service.advance(concurrent.id, owner, 0);
+  assert.deepEqual(requests.at(-1).facts, [fact]);
+  assert.deepEqual(requests.at(-1).avoid, []);
+  assert.equal(duplicate.accepted, 0);
+  assert.equal(duplicate.rejected, 1);
+
+  await db.pool.query("UPDATE public.question_lab_topic_memory SET expires_at = now() - interval '1 second'");
+  await service.advance(concurrent.id, owner, 1);
+  assert.deepEqual(requests.at(-1).facts, []);
+});

@@ -1,0 +1,515 @@
+[
+  {
+    "id": "9650db1e4c321dd9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "a7cfe5abaeb6f3ce",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed relevant, measurementAccurate."
+  },
+  {
+    "id": "ac9904fe2ee552ae",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "baf70b0c76d2ca53",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "c555e4f2178d272b",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "ce2615c6c601b80f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "e5b3edd407091066",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "28d8ba6924e0790a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "3174abb17c8c097a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "53cafc90dbbf09ba",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "b11598b6fd289932",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed relevant, measurementAccurate."
+  },
+  {
+    "id": "c7367309bd0b2718",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "e824f417b82da3f0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "e8b451bed6baf02a",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "eae3cf79efaa6b4b",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "ad4d3211b4b60e14",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed measurementAccurate."
+  },
+  {
+    "id": "0608cb7cd4ff5514",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "371ae58a4f0c914d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "8fd4cea84d1e85c4",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "90f3b9423135d9d7",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed measurementAccurate."
+  },
+  {
+    "id": "c686882a2498c57d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed measurementAccurate."
+  },
+  {
+    "id": "cb573e5f6e5a16ea",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "d1de075ce3f70002",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "d359aa7c2c44cd53",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "f5a111af64a56b7a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "52f8d2bd1efdb8b7",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "79141bf9ae4d35ce",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "d5225126232ae48f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "f08c4a45b350c2f6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "092149858520d730",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "2127907025586177",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "8c23fef74174bb2d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "b865b2ca62e5f143",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "0612a597206f9af1",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "3138850c5e9b40cd",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed measurementAccurate."
+  },
+  {
+    "id": "3685683f65bdaa2c",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "81204a4830d68a2f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed unambiguous, measurementAccurate."
+  },
+  {
+    "id": "aebdfbf708b85646",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "5131717ae98d7c14",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "e8bc2d689146508a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed measurementAccurate."
+  },
+  {
+    "id": "1ef7b864fe1ec131",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed unambiguous."
+  },
+  {
+    "id": "7a3f00d0943218ee",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "8802f4f41d1ce59d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "a31f97081a6b9da8",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed relevant."
+  },
+  {
+    "id": "23d97fc4d604b7d9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "284c577b76754075",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, relevant, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "20ffdd90767e47f0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "91d0ea22a9a7b3ca",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Failed correct, measurementAccurate."
+  },
+  {
+    "id": "99eefec37a6f004a",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed correct, unambiguous."
+  },
+  {
+    "id": "b89e304bac176621",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "32cb53b4bcdb0e9b",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "be59eb8ecd1ee93f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "c7f891b2cbebad84",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "06b4ef03248899a2",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed unambiguous, measurementAccurate."
+  },
+  {
+    "id": "0ea0d63a149c74b7",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "2ab8fd8a5af7808d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed unambiguous."
+  },
+  {
+    "id": "b794751f80fcae51",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed unambiguous."
+  }
+]

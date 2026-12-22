@@ -18,6 +18,17 @@ const names = {
   gal_us: ['US gallons', 'galões americanos'], gal_imperial: ['Imperial gallons', 'galões imperiais'],
   fl_oz_us: ['US fluid ounces', 'onças fluidas americanas'], F: ['degrees Fahrenheit', 'graus Fahrenheit'], C: ['degrees Celsius', 'graus Celsius'],
 };
+function recognizedUnit(unit) {
+  return Object.hasOwn(units, unit ?? '') ? [unit, names[unit]] : Object.entries(names).find(([, labels]) => labels.some(name => name.toLowerCase() === unit?.toLowerCase()));
+}
+
+export function measurementFromUnit(unit, answer) {
+  const recognized = recognizedUnit(unit);
+  if (!recognized) return null;
+  const [id] = recognized;
+  return { value: answer, unit: id, dimension: units[id].dimension };
+}
+
 export function screenLocalization(input, config) {
   const { locale = 'en', unitSystem = 'original' } = config;
   const { locale: declared, measurement, ...candidate } = input;
@@ -39,7 +50,7 @@ export function screenLocalization(input, config) {
   // Generated conversion exercises would require independently verified source
   // measurements. Until those exist, reject them rather than trust model math.
   if (/\b(convert|conversion|converted|equivalent|conversão|converter|convertido|equivale|equivalem|corresponde|correspondem)\b/i.test(text)) throw questionError('UNSAFE_CONVERSION', 'Use native-unit facts instead of conversion exercises.');
-  const recognized = Object.hasOwn(units, candidate.unit ?? '') ? [candidate.unit, names[candidate.unit]] : Object.entries(names).find(([, labels]) => labels.some(name => name.toLowerCase() === candidate.unit?.toLowerCase()));
+  const recognized = recognizedUnit(candidate.unit);
   if (unitSystem === 'metric' && recognized && units[recognized[0]].metric) throw questionError('INCOMPATIBLE_UNIT', 'Use metric units.');
   if (recognized && !measurement) throw questionError('MISSING_MEASUREMENT', 'Provide structured answer measurement.');
   if (measurement != null) {

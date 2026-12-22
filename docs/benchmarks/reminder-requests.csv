@@ -1,0 +1,32 @@
+pack,topic,locale,arm,repeat,attempt,remaining,requested,limit,status,finish,raw,parsed,screened,approved,input,output,usd,previous_duplicate,previous_zero,reasons
+0,Elementary geometry,en,A,False,1,10,2,1200,200,completed,2,2,1,1,791,192,0,,,"{""MISSING_UNIT"": 1}"
+0,Elementary geometry,en,A,False,2,9,4,2400,200,completed,4,4,3,3,824,416,0,False,False,"{""DUPLICATE_QUESTION"": 1}"
+0,Elementary geometry,en,A,False,3,6,4,2400,200,completed,4,4,3,2,855,402,0,True,False,"{""MISSING_UNIT"": 1, ""relevant"": 1, ""measurementAccurate"": 1}"
+0,Elementary geometry,en,A,False,4,3,3,1800,200,completed,3,3,0,0,891,322,0,False,False,"{""MISSING_UNIT"": 1, ""INVALID_MEASUREMENT"": 1, ""DUPLICATE_QUESTION"": 1}"
+0,Elementary geometry,en,A,False,5,3,3,1800,200,completed,3,3,3,1,942,332,0,True,True,"{""relevant"": 1, ""measurementAccurate"": 1, ""distinct"": 1}"
+1,Elementary geometry,en,B,False,1,10,2,1200,200,completed,2,2,0,0,791,201,0,,,"{""MISSING_UNIT"": 2}"
+1,Elementary geometry,en,B,False,2,10,4,2400,200,completed,4,4,1,1,797,384,0,False,True,"{""MISSING_MEASUREMENT"": 3}"
+1,Elementary geometry,en,B,False,3,9,4,2400,200,completed,4,4,4,4,802,390,0,False,False,{}
+1,Elementary geometry,en,B,False,4,5,2,1200,200,completed,2,2,1,0,823,223,0,False,False,"{""MISSING_UNIT"": 1, ""measurementAccurate"": 1}"
+1,Elementary geometry,en,B,False,5,4,4,2400,200,completed,4,4,4,2,911,395,0,False,True,"{""measurementAccurate"": 2}"
+2,Elementary geometry,en,B,True,1,10,2,1200,200,completed,2,2,1,1,791,213,0,,,"{""DUPLICATE_QUESTION"": 1}"
+2,Elementary geometry,en,B,True,2,9,4,2400,200,completed,4,4,4,3,844,406,0,True,False,"{""correct"": 1, ""unambiguous"": 1, ""measurementAccurate"": 1}"
+2,Elementary geometry,en,B,True,3,5,2,1200,200,completed,2,2,2,1,835,190,0,False,False,"{""distinct"": 1}"
+2,Elementary geometry,en,B,True,4,3,2,1200,200,completed,2,2,2,1,850,192,0,False,False,"{""distinct"": 1}"
+2,Elementary geometry,en,B,True,5,1,1,1000,200,completed,1,1,1,1,915,88,0,False,False,{}
+3,Elementary geometry,en,A,True,1,10,2,1200,200,completed,2,2,2,2,791,186,0,,,{}
+3,Elementary geometry,en,A,True,2,8,2,1200,200,completed,2,2,1,1,804,203,0,False,False,"{""INVALID_MEASUREMENT"": 1}"
+3,Elementary geometry,en,A,True,3,7,4,2400,200,completed,4,4,3,2,827,374,0,False,False,"{""DUPLICATE_QUESTION"": 1, ""unambiguous"": 1, ""measurementAccurate"": 1}"
+3,Elementary geometry,en,A,True,4,4,4,2400,200,completed,4,4,2,0,868,404,0,True,False,"{""MISSING_UNIT"": 1, ""INVALID_MEASUREMENT"": 1, ""measurementAccurate"": 2, ""correct"": 1, ""unambiguous"": 1}"
+3,Elementary geometry,en,A,True,5,2,2,1200,200,completed,2,2,1,1,934,221,0,False,True,"{""DUPLICATE_QUESTION"": 1}"
+3,Elementary geometry,en,A,True,6,1,1,1000,200,completed,1,1,1,0,956,111,0,True,False,"{""measurementAccurate"": 1}"
+4,História mundial,pt-BR,B,False,1,10,2,1200,200,completed,2,2,2,2,798,193,0,,,{}
+4,História mundial,pt-BR,B,False,2,8,2,1200,200,completed,2,2,2,0,817,207,0,False,False,"{""unambiguous"": 1, ""relevant"": 1}"
+4,História mundial,pt-BR,B,False,3,6,2,1200,200,completed,2,2,0,0,828,212,0,False,True,"{""DUPLICATE_QUESTION"": 2}"
+4,História mundial,pt-BR,B,False,4,6,4,2400,200,completed,4,4,2,1,846,388,0,True,True,"{""DUPLICATE_QUESTION"": 2, ""correct"": 1, ""relevant"": 1, ""unambiguous"": 1, ""measurementAccurate"": 1}"
+4,História mundial,pt-BR,B,False,5,4,4,2400,200,completed,4,4,4,2,905,462,0,True,False,"{""correct"": 2, ""unambiguous"": 1, ""measurementAccurate"": 1}"
+5,História mundial,pt-BR,A,False,1,10,2,1200,200,completed,2,2,0,0,798,311,0,,,"{""AMBIGUOUS_QUESTION"": 2}"
+5,História mundial,pt-BR,A,False,2,10,4,2400,200,completed,4,4,3,2,808,426,0,False,True,"{""MISSING_UNIT"": 1, ""correct"": 1, ""unambiguous"": 1, ""measurementAccurate"": 1}"
+5,História mundial,pt-BR,A,False,3,7,4,2400,200,completed,4,4,0,0,855,407,0,False,False,"{""DUPLICATE_QUESTION"": 4}"
+5,História mundial,pt-BR,A,False,4,7,4,2400,200,completed,4,4,4,1,838,465,0,True,True,"{""unambiguous"": 3, ""measurementAccurate"": 1}"
+5,História mundial,pt-BR,A,False,5,3,2,1200,429,,,,0,0,,,,False,False,{}

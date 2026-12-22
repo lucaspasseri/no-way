@@ -53,6 +53,23 @@ it('recovers a transient 503 using only the configured ordered alternative and o
   assert.doesNotMatch(JSON.stringify(records),/recovery-test-secret|private provider message recovery-test-secret/);
 });
 
+it('uses the compact schema and restores screened candidates after an application fallback', async t => {
+  const options = { count: 2, allowPartial: true, strategy: 'topic-memory', facts: ['polyhedron vertex count'],
+    preferences: { topic: 'Polyhedra', locale: 'en', difficulty: 'easy' } };
+  const { difficulty: _difficulty, ...candidate } = labCandidates[0];
+  const response = JSON.stringify({ candidates: [{ ...candidate, fact: 'octahedron face count' }] });
+  const { result, fetch } = await run(t, (model, call) =>
+    call === 1 ? httpError(503) : Response.json(openrouterResponse(response, { model })), { options });
+  assert.equal(result.batch.model, fallback);
+  assert.deepEqual(result.batch.factLabels, ['octahedron face count']);
+  assert.deepEqual(result.batch.candidates, [{ ...candidate, difficulty: 'easy', locale: 'en', measurement: null }]);
+  assert.equal(fetch.mock.callCount(), 2);
+  const requests = await Promise.all(fetch.mock.calls.map(call => call.arguments[0].json()));
+  assert.equal(requests[0].input, requests[1].input);
+  assert.deepEqual(requests[0].text, requests[1].text);
+  assert.match(requests[1].input, /polyhedron vertex count/);
+});
+
 it('retries a proven connection failure on the same model, without fabricating provider attempts', async t => {
   const { result, trace, records } = await run(t,(model,call) => {
     if (call === 1) throw new TypeError('connection refused',{ cause: { code: 'ECONNREFUSED' } });

@@ -1,11 +1,14 @@
 import { redactText } from '../lib/openrouter-trace-safety.mjs';
+import { duplicateLabel, reminderLine, reminderStrategy } from '../../db/lab-duplicate-reminders.mjs';
+import { canonicalFactKey, factKey, mergeFacts } from '../../db/lab-facts.mjs';
+import { adaptiveStrategy, canonicalStrategy, compactStrategy, seedCounts, usesFactMemory } from '../../db/lab-candidate-request.mjs';
 import seedQuestions from '../../db/seed/questions.json' with { type: 'json' };
 import { createLabTrace } from '../lib/openrouter-tracing.mjs';
 import { localizationDuplicateTexts } from './question-localization.mjs';
 import { parseNumber } from '../i18n/config.mjs';
 import { screenLocalization } from '../features/lab/localization.mjs';
 import 'server-only';
-import { validateCandidate } from '../../db/question-validation.mjs';
+import { questionError, similarQuestion, validateCandidate } from '../../db/question-validation.mjs';
 import { inputCapacity } from './free-model-registry.mjs';
 import { candidateRequest, generateCandidates } from '../../db/generate-questions.mjs';
 import { labChunkSize, maxAttempts } from '../features/lab/config.mjs';
@@ -92,24 +95,32 @@ export async function advanceGeneration(config, data, existing, generate = gener
   const recovery = tracing?.recovery;
   if (!recovery && (cooldownActive(data.errorDetails) || (data.errorDetails?.category === 'daily_quota' && !data.errorDetails.rateLimit?.resetAt && !data.errorDetails.rateLimit?.retryAt))) return structuredClone(data);
   const next = structuredClone(data);
+  const optimized = usesFactMemory(data.strategy);
+  const previousFacts = mergeFacts(data.facts ?? [], (tracing?.topicFacts ?? []).toReversed());
+  const normalize = [adaptiveStrategy, canonicalStrategy].includes(data.strategy) ? canonicalFactKey : factKey;
+  const seenFacts = new Set(previousFacts.map(normalize));
+  const freshFacts = [];
   if (!recovery) next.attempts += 1;
-  const requestedCount = Math.min(data.lastBatch?.rejected > 0 ? labChunkSize + 2 : labChunkSize, config.count - next.questions.length);
+  const largerBatch = data.lastBatch?.rejected > 0 || (data.attempts === 0 && tracing?.initialBatchFour === true);
+  const requestedCount = Math.min(largerBatch ? labChunkSize + 2 : labChunkSize, config.count - next.questions.length);
   const batchNumber = Math.floor(data.questions.length / labChunkSize) + 1;
   const trace = createLabTrace({ packId: tracing?.packId,
     batchNumber, attemptNumber: data.attempts + 1, requestedCount,
-    locale: config.locale, unitSystem: config.unitSystem }, tracing?.options);
+    locale: config.locale, unitSystem: config.unitSystem, strategy: data.strategy }, tracing?.options);
   try {
     // Public seed text is safe to share. Other players' packs stay in local screening.
-    const relevant = seedQuestions.filter(row => row.status === 'curated'
+    const relevant = compactStrategy(data.strategy) && config.topicMode === 'custom' ? [] : seedQuestions.filter(row => row.status === 'curated'
       && (config.topicMode !== 'categories' || config.categories.includes(row.category)));
-    const avoid = Array.from({ length: Math.min(8, relevant.length) }, (_, index) =>
+    const avoid = Array.from({ length: Math.min(compactStrategy(data.strategy) ? 2 : (seedCounts.get(data.strategy) ?? 8), relevant.length) }, (_, index) =>
       relevant[(data.attempts * 8 + index) % relevant.length].question);
     const parameters = { count: requestedCount, trace,
       preferences: { topic: config.topicMode === 'custom' ? config.topic : config.topicMode === 'surprise' ? 'surprise me' : '',
         categories: config.topicMode === 'categories' ? config.categories : [], difficulty: config.difficulty,
         locale: config.locale ?? 'en', unitSystem: config.unitSystem ?? 'original',
         knowledge: config.knowledge, challenge: config.knowledge === 'custom' ? config.challenge : '' },
-      existing: next.questions, avoid, screeningFeedback: data.lastBatch?.reasons, timeoutMs: 20000, allowPartial: true };
+      existing: next.questions, avoid, strategy: data.strategy, facts: previousFacts, screeningFeedback: data.lastBatch?.reasons ?? (data.strategy === adaptiveStrategy && data.lastErrorCode ? { [data.lastErrorCode]: 1 } : undefined), timeoutMs: 20000, allowPartial: true };
+    const remindersEnabled = data.strategy === reminderStrategy;
+    if (remindersEnabled) parameters.reminder = data.reminder ?? '';
     let batch;
     if (recovery) {
       next.discovery = null;
@@ -144,10 +155,20 @@ export async function advanceGeneration(config, data, existing, generate = gener
       next.rejected += batch.invalidSiblings;
       reasons.INVALID_CANDIDATE = batch.invalidSiblings;
     }
-    for (const candidate of batch.candidates) {
+    const duplicateLabels = [];
+    for (const [index, candidate] of batch.candidates.entries()) {
+      const comparison = localizationDuplicateTexts([...existing, ...next.questions], config.locale);
       const diagnostic = {};
       try {
-        const accepted = screenLabCandidate(candidate, localizationDuplicateTexts([...existing, ...next.questions], config.locale), config, diagnostic);
+        const accepted = screenLabCandidate(candidate, comparison, config, diagnostic);
+        if (optimized) {
+          diagnostic.stage = 'fact_memory';
+          const key = normalize(batch.factLabels?.[index] ?? '');
+          if (!key) throw questionError('INVALID_CANDIDATE', 'Provide a compact fact label.');
+          if (seenFacts.has(key)) throw questionError('DUPLICATE_FACT', 'This fact was already covered.');
+          seenFacts.add(key);
+          freshFacts.push(key);
+        }
         diagnostic.stage = 'assembly';
         next.questions.push({ ...accepted, locale: config.locale ?? 'en', unitSystem: config.unitSystem ?? 'original', id: next.questions.length + 1, origin: 'ai', status: 'generated',
           verification: 'unverified', model: batch.model, generatedAt: new Date().toISOString() });
@@ -156,9 +177,19 @@ export async function advanceGeneration(config, data, existing, generate = gener
         const failure = screeningFailure(error, diagnostic);
         failures.push(failure);
         const code = failure.reason;
+        if (remindersEnabled && code === 'DUPLICATE_QUESTION') {
+          const label = duplicateLabel(candidate.question, config.locale);
+          // Similar wording can hide different editions or properties.
+          if (label && comparison.some(row => similarQuestion(candidate.question, row.question)
+              && duplicateLabel(row.question, config.locale) === label)) {
+            duplicateLabels.push(label);
+          }
+        }
         reasons[code] = (reasons[code] ?? 0) + 1;
       }
     }
+    if (remindersEnabled) next.reminder = reminderLine(duplicateLabels, config.locale);
+    if (optimized) next.facts = mergeFacts(data.facts ?? [], freshFacts);
     const compatible = batch.compatible === true && Boolean(modelId(batch.model));
     recovery?.registry?.observe(batch.model, next.questions.length - before, received, compatible, trace.recoveryEvidence().durationMs);
     if (compatible && next.discovery && !next.discovery.confirmed.includes(batch.model)) next.discovery.confirmed.push(batch.model);

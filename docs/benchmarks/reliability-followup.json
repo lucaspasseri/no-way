@@ -1,0 +1,182 @@
+{
+  "dispatches": [],
+  "historical": [
+    {
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "locale": "en",
+      "route": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tag": "nvidia/nvfp4",
+        "format": "prompt",
+        "context": 1000000,
+        "output": 65536,
+        "input": 1000000
+      },
+      "attempts": 1,
+      "accepted": 0,
+      "error": "AI_OUTPUT_LIMIT",
+      "status": 200,
+      "response": {
+        "id": "gen-1797862861-ohKPyUnEOGrX6jEtz4Ud",
+        "generationId": "gen-1797862861-ohKPyUnEOGrX6jEtz4Ud",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "provider": null,
+        "usage": {
+          "input_tokens": 1408,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1200,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 2608,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0,
+        "completionStatus": "incomplete",
+        "finishReason": "max_output_tokens",
+        "openrouterMetadata": {
+          "requested": "nvidia/nemotron-3.5-lightning:free",
+          "strategy": "direct",
+          "region": "GIG",
+          "summary": "available=1, selected=Nvidia",
+          "attempt": 1,
+          "is_byok": false,
+          "endpoints": {
+            "total": 1,
+            "available": [
+              {
+                "provider": "Nvidia",
+                "model": "nvidia/nemotron-3.5-lightning-20260807:free",
+                "selected": true
+              }
+            ]
+          },
+          "generation_time": 14807
+        }
+      },
+      "validation": {
+        "received": null,
+        "accepted": null,
+        "rejected": null,
+        "reasons": {}
+      },
+      "ms": 15151,
+      "questions": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it:free",
+      "locale": "en",
+      "route": {
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "tag": "google-ai-studio",
+        "format": "json_object",
+        "context": 262144,
+        "output": 32768,
+        "input": 262144
+      },
+      "attempts": 1,
+      "accepted": 0,
+      "error": "AI_RATE_LIMIT",
+      "status": 429,
+      "response": {
+        "id": null,
+        "generationId": "gen-1797862876-qzu4MH6D1Ld2wPi40KNz",
+        "model": null,
+        "provider": "Google AI Studio",
+        "usage": null,
+        "cost": null,
+        "completionStatus": null,
+        "finishReason": null,
+        "openrouterMetadata": {
+          "requested": "google/gemma-4-26b-a4b-it:free",
+          "strategy": "direct",
+          "region": "GIG",
+          "summary": "available=1",
+          "attempt": 1,
+          "is_byok": false,
+          "endpoints": {
+            "total": 1,
+            "available": [
+              {
+                "provider": "Google AI Studio",
+                "model": "google/gemma-4-26b-a4b-it-20260403:free",
+                "selected": false
+              }
+            ]
+          },
+          "generation_time": 177
+        }
+      },
+      "validation": {
+        "received": null,
+        "accepted": null,
+        "rejected": null,
+        "reasons": {}
+      },
+      "ms": 370,
+      "questions": []
+    }
+  ],
+  "offlineSeedReplay": {
+    "none": {
+      "requests": 139,
+      "items": 0,
+      "bytes": 0,
+      "categoryMatches": 0
+    },
+    "category": {
+      "requests": 139,
+      "items": 20,
+      "bytes": 1550,
+      "categoryMatches": 20
+    },
+    "compact": {
+      "requests": 139,
+      "items": 20,
+      "bytes": 670,
+      "categoryMatches": 20
+    },
+    "historicalMixedFourAndEight": {
+      "requests": 139,
+      "items": 820,
+      "bytes": 57233,
+      "categoryMatches": 20
+    }
+  },
+  "pairedReplay139Requests": {
+    "eight": {
+      "items": 1112,
+      "bytes": 76448,
+      "categoryMatches": 36
+    },
+    "none": {
+      "items": 0,
+      "bytes": 0,
+      "categoryMatches": 0
+    },
+    "relevant": {
+      "items": 36,
+      "bytes": 2754,
+      "categoryMatches": 36
+    },
+    "labels": {
+      "items": 36,
+      "bytes": 1206,
+      "categoryMatches": 36
+    }
+  },
+  "activeCooldownsAtCheck": [],
+  "catalogEligible": [
+    "google/gemma-4-31b-it:free @ google-ai-studio",
+    "google/gemma-4-26b-a4b-it:free @ google-ai-studio",
+    "nvidia/nemotron-3.5-lightning:free @ nvidia/nvfp4"
+  ]
+}

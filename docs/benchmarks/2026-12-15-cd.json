@@ -1,0 +1,287 @@
+{
+  "config": {
+    "count": 2,
+    "topicMode": "custom",
+    "categories": [],
+    "topic": "Elementary geometry",
+    "difficulty": "easy",
+    "knowledge": "any",
+    "challenge": "",
+    "locale": "en"
+  },
+  "requestCap": 8,
+  "packDeadlineMs": 45000,
+  "attemptsPerPack": 2,
+  "packs": [
+    {
+      "arm": "C",
+      "id": "C-0",
+      "accepted": 2,
+      "status": "ready",
+      "repeat": false,
+      "error": null,
+      "durationMs": 3299
+    },
+    {
+      "arm": "D",
+      "id": "D-1",
+      "accepted": 2,
+      "status": "ready",
+      "repeat": false,
+      "error": null,
+      "durationMs": 7088
+    },
+    {
+      "arm": "D",
+      "id": "D-2",
+      "accepted": 0,
+      "status": "failed",
+      "repeat": true,
+      "error": null,
+      "durationMs": 3603
+    },
+    {
+      "arm": "C",
+      "id": "C-3",
+      "accepted": 0,
+      "status": "failed",
+      "repeat": true,
+      "error": null,
+      "durationMs": 3421
+    }
+  ],
+  "traces": [
+    {
+      "id": "e79b77d1-0d37-4549-8580-df953be474e0",
+      "packId": "C-0",
+      "eventType": "http_request",
+      "durationMs": 2435,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 2,
+        "rejected": 0,
+        "reasons": {}
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 338,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 198,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 536,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    },
+    {
+      "id": "0b5e4a0e-ef00-4196-b405-64a8a3f23b18",
+      "packId": "D-1",
+      "eventType": "http_request",
+      "durationMs": 7069,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 2,
+        "rejected": 0,
+        "reasons": {}
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 338,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 167,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 505,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    },
+    {
+      "id": "19d577d2-1c13-4b53-a84b-8824f018ba29",
+      "packId": "D-2",
+      "eventType": "http_request",
+      "durationMs": 1965,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 0,
+        "rejected": 2,
+        "reasons": {
+          "DUPLICATE_FACT": 2
+        }
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 356,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 162,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 518,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    },
+    {
+      "id": "bb5bf33e-fe93-4a57-bc1c-121ebf309157",
+      "packId": "D-2",
+      "eventType": "http_request",
+      "durationMs": 1610,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 0,
+        "rejected": 2,
+        "reasons": {
+          "DUPLICATE_FACT": 1,
+          "MISSING_UNIT": 1
+        }
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 371,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 161,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 532,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    },
+    {
+      "id": "27913c36-f98f-4b34-b97e-f600651f4cb0",
+      "packId": "C-3",
+      "eventType": "http_request",
+      "durationMs": 1720,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 0,
+        "rejected": 2,
+        "reasons": {
+          "DUPLICATE_QUESTION": 2
+        }
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 365,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 155,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 520,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    },
+    {
+      "id": "c5a07b60-5960-4a5a-af82-7d05948dfd2a",
+      "packId": "C-3",
+      "eventType": "http_request",
+      "durationMs": 1685,
+      "status": 200,
+      "validation": {
+        "received": 2,
+        "accepted": 0,
+        "rejected": 2,
+        "reasons": {
+          "AMBIGUOUS_QUESTION": 2
+        }
+      },
+      "response": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "Nvidia",
+        "usage": {
+          "input_tokens": 380,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 168,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 548,
+          "cost": 0,
+          "is_byok": false,
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_input_cost": 0,
+            "upstream_inference_output_cost": 0
+          }
+        },
+        "cost": 0
+      }
+    }
+  ],
+  "route": {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "tag": "nvidia",
+    "context": 1000000,
+    "output": 131072,
+    "input": 868928
+  }
+}

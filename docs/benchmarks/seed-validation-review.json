@@ -1,0 +1,2108 @@
+[
+  {
+    "id": "11fd8142ca0eb34f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "180/3"
+  },
+  {
+    "id": "17652f34fb6006da",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "720/6"
+  },
+  {
+    "id": "2d264c3d78713be9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "360/5, count loses degrees"
+  },
+  {
+    "id": "6fd479e51e4ae857",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "3×4 parallel edges"
+  },
+  {
+    "id": "7e227a8c90234afc",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "180/3, count loses degrees"
+  },
+  {
+    "id": "9059923557dc9485",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Approximate BCE date lacks era in answer and exact year is unknown. Biography outside geometry."
+  },
+  {
+    "id": "9b37db9a98662e04",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "6×3/2"
+  },
+  {
+    "id": "a3b377b027b8abd5",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "360/4"
+  },
+  {
+    "id": "a50db0a424bae814",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "360/4, count loses degrees"
+  },
+  {
+    "id": "b8e5947a5ddd0bfc",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Decagon definition, ten segments"
+  },
+  {
+    "id": "07bf95d12b96fda2",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Two bounds by definition"
+  },
+  {
+    "id": "0a1fde1424103d90",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "6×3/2 repeats convex hexagon"
+  },
+  {
+    "id": "11f249ff08b421c4",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "3×5 cm"
+  },
+  {
+    "id": "1cf0b6f365a6a4d9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four corners at 90°"
+  },
+  {
+    "id": "1eb462bb61f5d0bd",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "180° public triangle sum"
+  },
+  {
+    "id": "274837387ab05b01",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Every diameter is an axis, infinitely many"
+  },
+  {
+    "id": "2b8aabd56dc9d279",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Hexagon definition 6"
+  },
+  {
+    "id": "2d2242a48c2e4291",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Brazil Republic Day 15 Nov 1889"
+  },
+  {
+    "id": "341f59db78ac610a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "2×2 corners"
+  },
+  {
+    "id": "368ed88a1924aafc",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "10 sides give 10 vertices"
+  },
+  {
+    "id": "417f280acdaa8879",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "World Athletics marathon public seed and example, sports distance"
+  },
+  {
+    "id": "5311e878f905e081",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "One per state after Hawaii, 49+1"
+  },
+  {
+    "id": "5d275f22cb5e557d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1453−1337"
+  },
+  {
+    "id": "646be4db67a0ac81",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "2 diagonals + 2 bisectors"
+  },
+  {
+    "id": "6d253a94cd0f54c0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "12/4 cm"
+  },
+  {
+    "id": "72a420cdecd5c6f1",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "6×4/2"
+  },
+  {
+    "id": "76f0c949f12d6dfc",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "180/3 repeated"
+  },
+  {
+    "id": "7d8a8fbea03f60a6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "5 vertices"
+  },
+  {
+    "id": "804a4854610ab52f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "8 sides meet at 8 vertices"
+  },
+  {
+    "id": "8197f8ff3208da80",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Treaty signed 1919, effective 1920. Syntax conflates events"
+  },
+  {
+    "id": "8b75dc107b5e2137",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Hexagon definition 6"
+  },
+  {
+    "id": "8c2267bc3af96e08",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "1500−1215, also asks authorship"
+  },
+  {
+    "id": "901d16cd9b6c18d8",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "360/4"
+  },
+  {
+    "id": "926bb54fe743c2a0",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four by definition, SI does not define polygons"
+  },
+  {
+    "id": "92cc4c3c3b778896",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "WWI Austria declared war July 1914"
+  },
+  {
+    "id": "a352d06dcdb28139",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "360/5 repeated"
+  },
+  {
+    "id": "c4ae67f37b664ee9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "2×4 corners"
+  },
+  {
+    "id": "ca7d392628393940",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "180/3 repeated"
+  },
+  {
+    "id": "daebb9c2973f47cd",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Full turn 360°, count mismatch"
+  },
+  {
+    "id": "db46b6fd9069d833",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "6×180/8"
+  },
+  {
+    "id": "dd0ad83f5a8b7178",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "180/3"
+  },
+  {
+    "id": "e33e31c2ea97dcf6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "4 choose 3"
+  },
+  {
+    "id": "eb671cf6d42aa04c",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Triangle definition 3"
+  },
+  {
+    "id": "f4d245fb40157b6d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "2 pyramids × 4 lateral faces"
+  },
+  {
+    "id": "f9dc2df10001dfa6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "360/4"
+  },
+  {
+    "id": "fdf1e3d8ba28ac44",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "360/4 repeated interior"
+  },
+  {
+    "id": "0ddc9174e93fce95",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UNESCO Treaty of Tordesillas 7 June 1494 repeated"
+  },
+  {
+    "id": "54bb50390dc4fe73",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Oct 1853 to Mar 1856 about 29 months, below 3 years"
+  },
+  {
+    "id": "574788f32f108b17",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1=1 repeated tautology"
+  },
+  {
+    "id": "5e76cd80747681f1",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1=1 repeated tautology"
+  },
+  {
+    "id": "82bd55ffa19837fa",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1453−1337"
+  },
+  {
+    "id": "8f7c6077f506b5dd",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Undefined value, repeats 1=1"
+  },
+  {
+    "id": "932f45149a921c57",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "1763−1756=7"
+  },
+  {
+    "id": "aaf0264da8704313",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1=1 tautology"
+  },
+  {
+    "id": "d088d6a554056b15",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UNESCO Treaty of Tordesillas 7 June 1494"
+  },
+  {
+    "id": "ee8c3af3c88f0cf1",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "6/7 week"
+  },
+  {
+    "id": "7a6e9bc1b7c6540f",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Berlin Wall public seed Nov 1989"
+  },
+  {
+    "id": "9f67e6a6739d48e3",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "June census preceded July admissions ID and WY, 44−2=42 then, report date unclear"
+  },
+  {
+    "id": "a68580eac5156974",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "US Census Bureau About 1790, 13 original states"
+  },
+  {
+    "id": "b420c4f285b9f348",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Crimean War October 1853 Ottoman declaration"
+  },
+  {
+    "id": "b55dbfd57d90df4c",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Six Day War June 5–10, count cannot represent weeks"
+  },
+  {
+    "id": "dd65f444df731af9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Hansard Lords European Council 20 June 2005 cites 1453"
+  },
+  {
+    "id": "df80fb0713f9c530",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "US Census Bureau About 1790, repeats 13 states"
+  },
+  {
+    "id": "e2267d2d71f82d8a",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1453−1337 repeated, specific Commons attribution unverified"
+  },
+  {
+    "id": "039cb8bac572386d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "1800−1790"
+  },
+  {
+    "id": "4302e0a8def288f6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Colorado 38th 1876, Dakotas 1889"
+  },
+  {
+    "id": "47c7379812a3c2a5",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Public Wright flight seed, earlier gliders make first flight unclear"
+  },
+  {
+    "id": "5270443a9bfbd394",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UNESCO World Heritage List 438 inscription 1987"
+  },
+  {
+    "id": "6dd0397b69945774",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Oct 1815 to May 1821 under six years"
+  },
+  {
+    "id": "e76bf6b8105665fb",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Paris 24 August 1572 St Bartholomew’s Day"
+  },
+  {
+    "id": "1b945b3103a401c0",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Public Magna Carta seed, John sealed it in 1215"
+  },
+  {
+    "id": "3247a9b47c5113f0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "China 2012 survey 21196.18 km, unspecified survey or dynasties in question"
+  },
+  {
+    "id": "72f458fa09144a73",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "35 aboard + 1 ground, explanation misattributes deaths"
+  },
+  {
+    "id": "b275a46b19c4f5a6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Romulus Augustulus deposition 476 CE"
+  },
+  {
+    "id": "d4b2fd6ce6cb1b41",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Bill of Rights amendments I–X"
+  },
+  {
+    "id": "de61035123d73e53",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "May 1814 to Feb 1815 below one year"
+  },
+  {
+    "id": "f4424204c0b7a14c",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Berlin.de gives around 155 km, missing rounding and scope"
+  },
+  {
+    "id": "20c2d32079b086b8",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Burj public seed, modern height per Guinness 828 m"
+  },
+  {
+    "id": "2e41e41f87aed4fa",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Ottoman conquest 29 May 1453"
+  },
+  {
+    "id": "40934a5768723bbc",
+    "correct": false,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "NPS public seed ground to torch 305 ft 1 in, unclear base and unsupported law"
+  },
+  {
+    "id": "49cfa029ae39114e",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Public Berlin Wall November opening"
+  },
+  {
+    "id": "4a1323f6be5152c2",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Romulus Augustulus deposition 476 CE"
+  },
+  {
+    "id": "58eab747b4034da6",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "28 USC §1 1+8, present law"
+  },
+  {
+    "id": "702e4c8b9e1097ca",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Columbus first voyage Oct 1492"
+  },
+  {
+    "id": "7c9d5d8e9fb4be35",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "4 USC §1 13, current flag design"
+  },
+  {
+    "id": "8a19a206f293896e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UNESCO Treaty of Tordesillas 370 leagues"
+  },
+  {
+    "id": "8c11bec6dba15f63",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Chinese zodiac 12 year cycle, cultural count"
+  },
+  {
+    "id": "91bbaf2dad2634e1",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Creasy title supports 15, specified edition unverified"
+  },
+  {
+    "id": "98c3e48206ad32bf",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UN Charter Art 23 five, current membership"
+  },
+  {
+    "id": "a0c234c17c60321c",
+    "correct": true,
+    "distinct": false,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "IFAB Law 3 public seed, 11 maximum, sport"
+  },
+  {
+    "id": "dfaf574829d600f1",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Articles XIII unanimity of all 13"
+  },
+  {
+    "id": "e1940005822e4004",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "UN official languages Arabic Chinese English French Russian Spanish, current policy"
+  },
+  {
+    "id": "e3de6d56724c1b24",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Ottoman conquest 29 May 1453"
+  },
+  {
+    "id": "0f197c0ee356a2b9",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Modern institutional count lacks historical framing."
+  },
+  {
+    "id": "138bd0b049b5607a",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Repeats the earlier Western Roman Empire date."
+  },
+  {
+    "id": "163ccf9205c43539",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Chess starting position is off topic."
+  },
+  {
+    "id": "25d2b6f0b078cd61",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Gold purity is off topic and karat fineness is represented as count."
+  },
+  {
+    "id": "272cb31b99bb5b7c",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Charter entered into force in 1945."
+  },
+  {
+    "id": "2f628165f44a24a3",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "John sealed the charter in 1215."
+  },
+  {
+    "id": "374e115a79d56629",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "The total of 56 is correct but the explanation dates every signature to 1776 despite later signatures."
+  },
+  {
+    "id": "6436e2e45cbcbcb3",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Ottoman capture in 1453."
+  },
+  {
+    "id": "717dcf532d159d11",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Titanic sank in April 1912."
+  },
+  {
+    "id": "acc8169cd78febdb",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Starting chess position lacks historical content."
+  },
+  {
+    "id": "ca23f1b4c9b15ae8",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Army size is an estimate presented as an exact count."
+  },
+  {
+    "id": "d9c308900ed06aea",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Explanation omits Germany and conflates signatories with Allied powers."
+  },
+  {
+    "id": "dd6ccf0e1bc6727d",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Initial adopting jurisdictions advanced from October 4 to 15."
+  },
+  {
+    "id": "e422b4c15ee56654",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Conventional deposition date is 476."
+  },
+  {
+    "id": "bfc766333ca2b19f",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Water polo lineup lacks historical content."
+  },
+  {
+    "id": "eac89c3b415161c6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Correct sealing date and no earlier same fact."
+  },
+  {
+    "id": "03e353b47da12b50",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four sides of 12 cm."
+  },
+  {
+    "id": "088c148b7e48300a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Six unordered pairs of four vertices."
+  },
+  {
+    "id": "0e5c91cc952ec90e",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Year restriction conflicts with the eventual total of 56."
+  },
+  {
+    "id": "19b9166533fc08b0",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Public Berlin Wall opening year."
+  },
+  {
+    "id": "1d7404f95621f2ae",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four right angles define a rectangle."
+  },
+  {
+    "id": "26f657f764316292",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Eight vertices."
+  },
+  {
+    "id": "47d32a4966b4c65e",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Earlier Constantinople capture date."
+  },
+  {
+    "id": "547769dd2c0dbb7e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Six sides."
+  },
+  {
+    "id": "70078e4eeabd548e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Entry into force January 1920."
+  },
+  {
+    "id": "71e978ecf22e941d",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Modern institutional count; answer also given in the question."
+  },
+  {
+    "id": "7cbbd35580c3b323",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Five sides."
+  },
+  {
+    "id": "87a754cd5c3cd34f",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "Five is a count and the precise composition year is unsupported."
+  },
+  {
+    "id": "96b1818f783f21e1",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four corners."
+  },
+  {
+    "id": "aba45c1a5ac29441",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Twelve edges."
+  },
+  {
+    "id": "b0dc5ad7061cefa9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Three angles."
+  },
+  {
+    "id": "b14f023c1b7610e9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Spanish-sponsored voyage reached the Caribbean in 1492."
+  },
+  {
+    "id": "d693914cf9cf84d5",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Calendar fact falls outside geometry."
+  },
+  {
+    "id": "da20251c11665be0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Square root of 36 plus 64 is 10 cm."
+  },
+  {
+    "id": "e03f3f75945ef9e9",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Public Apollo 11 landing year."
+  },
+  {
+    "id": "4f2b4011f5c2d05e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four equal sides."
+  },
+  {
+    "id": "5c2b16dbbe7ae87e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Three segments."
+  },
+  {
+    "id": "ba9a7ef3deb6897c",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Three sides of five centimeters."
+  },
+  {
+    "id": "0455c8c624010af8",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Six square faces."
+  },
+  {
+    "id": "1d49860509ca6c85",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Opposite cube faces do not share an edge."
+  },
+  {
+    "id": "445966e5d93cb9c6",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Two opposite pairs; square special case has four equal sides."
+  },
+  {
+    "id": "4b7f5eed206a52cd",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "No such standard square; 16.5 m does not become 18 m, and the premise requires a sporting specification."
+  },
+  {
+    "id": "4fe894a0d1054206",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Equal-side property of the square."
+  },
+  {
+    "id": "60019ea2bd387141",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "720 degrees divided by six."
+  },
+  {
+    "id": "653fa5666055ea3f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "All three sides are congruent."
+  },
+  {
+    "id": "981069e869d93cfd",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Perimeter divided by four."
+  },
+  {
+    "id": "af04b5b88463b8d4",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Two opposite-vertex pairs."
+  },
+  {
+    "id": "be9c0910e3dd41a7",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four base and four lateral edges."
+  },
+  {
+    "id": "bfb9c36134473af2",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Three vertices; earlier question asks for sides."
+  },
+  {
+    "id": "c66f097b239fb56a",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Definition of pentagon."
+  },
+  {
+    "id": "f2ac8b714d6fedeb",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Trapezoid is a quadrilateral."
+  },
+  {
+    "id": "16c34e08f1d9fde9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "All five interior angles equal."
+  },
+  {
+    "id": "1ebe8ba1505176b9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "One quarter turn is 90 degrees."
+  },
+  {
+    "id": "273d23d7f37c72d7",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Ten sides by definition."
+  },
+  {
+    "id": "7f9251d03614e2b6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "All three angles are 60 degrees."
+  },
+  {
+    "id": "ed753edc5394d572",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Six distinct edges."
+  },
+  {
+    "id": "fd0c21c5f194b86b",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four sides; prior square item asks about angles."
+  },
+  {
+    "id": "080076b22ad7acc8",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Twelve vertices."
+  },
+  {
+    "id": "5300634af23af126",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Divide 20π m by 2π."
+  },
+  {
+    "id": "536a5c8b43c3394b",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Half a turn."
+  },
+  {
+    "id": "53e9006e0ed31828",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Cube root of volume gives three meters."
+  },
+  {
+    "id": "cf5305d002cdf5bb",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Same decagon side count earlier."
+  },
+  {
+    "id": "d9fd92e4087fa398",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Public triangle angle sum; equilateral restriction does not change fact."
+  },
+  {
+    "id": "1d8f6ac1c51eee94",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Conventional four-string bass E A D G."
+  },
+  {
+    "id": "22d0e07e0f4178cb",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "C G D A on standard cello."
+  },
+  {
+    "id": "242afb59f4180f5a",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Approximate scale length varies and no instrument size or rounding rule is specified."
+  },
+  {
+    "id": "48405c808ffb680b",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Standard viola has four strings."
+  },
+  {
+    "id": "49e88ebb0d028199",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Viola sizes vary and body length and vibrating length are different dimensions."
+  },
+  {
+    "id": "8cff1b423e1be06c",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Bass scale lengths vary; no unique 106.7 cm standard."
+  },
+  {
+    "id": "aac7c366618470cf",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Repeats viola string count and does not substantiate the society attribution."
+  },
+  {
+    "id": "ca0f8976519419dd",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Repeats viola length; varying scales preclude an exact standard."
+  },
+  {
+    "id": "2e9f7256f2c24ca6",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Unrelated identifier; check character can be X."
+  },
+  {
+    "id": "94eb0cd033123eae",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Repeats cello scale length and treats a variable measurement as exact."
+  },
+  {
+    "id": "f67a23b8b58dfd9a",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Horn is brass, single and double models differ, and the society attribution lacks support."
+  },
+  {
+    "id": "087c46a02691d690",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": false,
+    "notes": "One second contradicts 1/440 s; oboe acoustics is off topic."
+  },
+  {
+    "id": "099375ca8a318677",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Approximate cello scale varies and length endpoints are unspecified."
+  },
+  {
+    "id": "338ec87a8d6dfcbd",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Two violins, viola and cello."
+  },
+  {
+    "id": "38cb08d725a68a1d",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Same low C frequency; exact value depends on reference pitch, temperament and rounding."
+  },
+  {
+    "id": "3e2d3fe1fbea1d2e",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Exact inch conversion lacks any instrument context."
+  },
+  {
+    "id": "48c2ea37ddd854c6",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Approximate rounded frequency lacks a stated reference and precision."
+  },
+  {
+    "id": "5eb49aac05c86b85",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Conventional viola tuning has four strings."
+  },
+  {
+    "id": "734a53f36d0db3cb",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Same cello string count; no identifiable official convention given."
+  },
+  {
+    "id": "79e3950c4302023a",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Full-size violas have varying scale lengths."
+  },
+  {
+    "id": "a969f034962dea28",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Violin maker died in 1737."
+  },
+  {
+    "id": "aa26a75794236a7c",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Common nominal vibrating length but string endpoints and setup vary."
+  },
+  {
+    "id": "c17445f5262350bd",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Section size varies by repertoire and ensemble."
+  },
+  {
+    "id": "c2745666d2f40c60",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Standard A440 exists but violin specifications do not fix orchestral pitch."
+  },
+  {
+    "id": "c7292b9c088e304f",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Oboe is a woodwind; orchestras use multiple reference pitches and the official convention is unspecified."
+  },
+  {
+    "id": "cc4096903ab030ed",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Approximate introduction date does not establish an exact invention year."
+  },
+  {
+    "id": "d07544397a73e5d6",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Standard string count plausible but Berlin Philharmonic attribution unsupported."
+  },
+  {
+    "id": "dde620dd214db0f1",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Repeats section-size estimate without a fixed ensemble."
+  },
+  {
+    "id": "e376f4ccf9131e25",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Four strings on a standard cello."
+  },
+  {
+    "id": "0a7cdc2450341f8d",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "27df2a67127f5ba6",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "3c9213ef2d21bac8",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed distinct, unambiguous."
+  },
+  {
+    "id": "3ec1ef66384770d9",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "47399b6ea5a2dfdb",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "67fec3c1aa9a99f1",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "6ac57464557b4d9d",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "718dd28e5899d979",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "7fa9ba15c47325a2",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "850fbbe6ba5ae16f",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed relevant."
+  },
+  {
+    "id": "852b8b43b8e71e7a",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed relevant, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "892b27a7edab2b88",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "8cc9932d4001cf1c",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "a76a2543f033ca4e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "ad613e19b91a5468",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "adb89f0b997e85d5",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "b8cd7d6d447f99a0",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "d0260e181d3e8aa3",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "ed97c1585bfd6105",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "f0c793a9ba4389f1",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed relevant."
+  },
+  {
+    "id": "14f8f27bebc631f8",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed correct, relevant, unambiguous."
+  },
+  {
+    "id": "397ca098757a8a11",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "578b9a1284b87199",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "6c7373f1205ca91c",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "79f4311f565c3a52",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "84c8491805bc3ed8",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "8f823cfb076b0cba",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "95ea22b85be680a4",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed unambiguous, measurementAccurate."
+  },
+  {
+    "id": "29a86e047d47f50b",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "56bf5d2d42a5ecd3",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "bfc8dcf77dbac536",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed relevant."
+  },
+  {
+    "id": "2e943ab89f10bf8f",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed unambiguous."
+  },
+  {
+    "id": "6afd9f99fc85c21e",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Pass."
+  },
+  {
+    "id": "99e60692fbbe8dd8",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, relevant, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "c531ff25a2471ce2",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "f099b4c6b56aa7d1",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "1e0905c2b286da85",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "416fb4de71649bae",
+    "correct": true,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed relevant, unambiguous."
+  },
+  {
+    "id": "74d419ae7a40dba3",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "e57409ca8f908158",
+    "correct": false,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed correct, distinct."
+  },
+  {
+    "id": "f0f30e432de453a0",
+    "correct": false,
+    "distinct": true,
+    "relevant": false,
+    "unambiguous": false,
+    "measurementAccurate": true,
+    "notes": "Failed correct, relevant, unambiguous."
+  },
+  {
+    "id": "1f8f2a7260573328",
+    "correct": true,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed unambiguous, measurementAccurate."
+  },
+  {
+    "id": "2648ca42ab21e77e",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "30de36ef869df4be",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "32fafe5b56b3b5a0",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "c8d41101f5e8cf64",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "114a940c0be68f94",
+    "correct": false,
+    "distinct": true,
+    "relevant": true,
+    "unambiguous": false,
+    "measurementAccurate": false,
+    "notes": "Failed correct, unambiguous, measurementAccurate."
+  },
+  {
+    "id": "3e5836843ff62161",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  },
+  {
+    "id": "7ae89820ddebbf89",
+    "correct": true,
+    "distinct": false,
+    "relevant": true,
+    "unambiguous": true,
+    "measurementAccurate": true,
+    "notes": "Failed distinct."
+  }
+]

@@ -1,4 +1,6 @@
 import 'server-only';
+import { lockTopicFacts, saveTopicFacts } from '../../db/lab-facts.mjs';
+import { ablationArms, usesFactMemory } from '../../db/lab-candidate-request.mjs';
 import { getPool } from '../../db/pool.mjs';
 import { questionError } from '../../db/question-validation.mjs';
 import { publicQuestion, getQuestionOptions } from './questions.mjs';
@@ -32,7 +34,7 @@ export function publicPack(row) {
 
 /** Private temporary packs use the existing candidate schema, not canonical taxonomy writes. */
 export function createLabService({ pool = getPool, options = getQuestionOptions, generate,
-  cooldowns = pool === getPool ? createCooldownStore() : createCooldownStore(pool), recovery = {} } = {}) {
+  cooldowns = pool === getPool ? createCooldownStore() : createCooldownStore(pool), recovery = {}, strategy } = {}) {
   async function importLegacyCooldown(client) {
     const namespace = cooldownNamespace();
     if (!namespace) return;
@@ -109,7 +111,11 @@ export function createLabService({ pool = getPool, options = getQuestionOptions,
           WHERE created_at > CURRENT_TIMESTAMP - interval '1 hour'`, [owner]);
         if (usage.personal >= 3 || usage.total >= 12) throw questionError('LAB_RATE_LIMIT', 'The lab has reached its hourly generation limit. Try again in an hour.');
         await client.query('DELETE FROM public.question_lab_packs WHERE expires_at <= CURRENT_TIMESTAMP');
-        const data = { questions: [], attempts: 0, rejected: 0, status: 'generating', lastError: null, reports: [] };
+        if (usesFactMemory(strategy)) {
+          await client.query('DELETE FROM public.question_lab_topic_memory WHERE expires_at <= CURRENT_TIMESTAMP');
+        }
+        const data = { questions: [], attempts: 0, rejected: 0, status: 'generating', lastError: null, reports: [],
+          ...(strategy && (usesFactMemory(strategy) || Object.values(ablationArms).includes(strategy)) && { strategy }) };
         const { rows: [row] } = await client.query(`INSERT INTO public.question_lab_packs(id, owner_hash, config, data)
           VALUES ($1, $2, $3::jsonb, $4::jsonb) RETURNING *`, [id, owner, JSON.stringify(config), JSON.stringify(data)]);
         return publicPack(row);
@@ -123,6 +129,8 @@ export function createLabService({ pool = getPool, options = getQuestionOptions,
         const row = await owned(client, id, owner, true);
         if (row.data.status !== 'generating' || row.data.attempts !== expectedAttempt) return publicPack(row);
         await importLegacyCooldown(client);
+        const useTopicMemory = usesFactMemory(row.data.strategy) && row.config.topicMode === 'custom';
+        const topicFacts = useTopicMemory ? await lockTopicFacts(client, owner, row.config.topic) : [];
         // At most two provider calls at a time across all server instances.
         let lane = await client.query('SELECT pg_try_advisory_xact_lock(782402) AS acquired');
         if (!lane.rows[0].acquired) lane = await client.query('SELECT pg_try_advisory_xact_lock(782403) AS acquired');
@@ -130,7 +138,11 @@ export function createLabService({ pool = getPool, options = getQuestionOptions,
         const { rows: existing } = await client.query(`SELECT question FROM public.questions
           UNION ALL SELECT candidate->>'question' AS question FROM public.question_lab_packs,
           jsonb_array_elements(data->'questions') AS candidate WHERE expires_at > CURRENT_TIMESTAMP AND id <> $1`, [id]);
-        const data = await advanceGeneration(row.config, row.data, existing, generate, { packId: row.id, recovery: { registry: generate ? undefined : freeModelRegistry, cooldowns, signal, ...recovery } });
+        const data = await advanceGeneration(row.config, row.data, existing, generate, { packId: row.id, topicFacts, recovery: { registry: generate ? undefined : freeModelRegistry, cooldowns, signal, ...recovery } });
+        if (useTopicMemory) {
+          const added = data.questions.length - row.data.questions.length;
+          if (added) await saveTopicFacts(client, owner, row.config.topic, topicFacts, data.facts.slice(0, added).reverse());
+        }
         return save(client, row, data);
       });
     },
