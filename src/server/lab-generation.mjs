@@ -69,6 +69,13 @@ export function screenLabCandidate(input, existing, config, diagnostic = {}) {
   diagnostic.stage = 'candidate';
   const question = validateCandidate(localized, existing);
   diagnostic.stage = 'pack_rules';
+  // Exact-year prompts cannot be justified by an approximate date.
+  if (/\b(?:what year|which year|em que ano|em qual ano)\b/i.test(question.question)) {
+    const dates = question.explanation.matchAll(/\b(?:around|circa|approximately|por volta de|cerca de|aproximadamente)\s+(\d+)\b/gi);
+    for (const [, year] of dates) {
+      if (Number(year) === question.answer) throw new Error('Unstable or ambiguous');
+    }
+  }
   if (config.topicMode === 'categories' && !config.categories.includes(question.category)) throw new Error('Wrong category');
   if (config.difficulty !== 'mixed' && question.difficulty !== config.difficulty) throw new Error('Wrong difficulty');
   if (/\b(roughly|approximately|estimated|estimate|on average|average|most popular|largest|smallest|fastest|oldest|tallest|richest|net worth|followers|subscribers|aproximadamente|estimado|estimada|em média|média|maior|menor|mais rápido|mais antigo|mais alto|mais rico|seguidores|inscritos)\b/i.test(question.question)) throw new Error('Unstable or ambiguous');
