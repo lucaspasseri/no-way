@@ -20,7 +20,7 @@ export default function useGame(questions, preferences, pack = null) {
   const lastRequest = useRef(null);
   useEffect(() => {
     sessions?.set(sessionKey, { state: { ...state, challengeRequest: null, selectionRequest: null }, recent: recent.current });
-    sessions?.set('lastGame', pack ? `/question-lab/play/${pack.id}` : '/');
+    sessions?.set('lastGame', pack?.verified ? `/verified/${pack.id}` : pack ? `/question-lab/play/${pack.id}` : '/');
   }, [sessions, sessionKey, state, pack]);
 
   async function challengeGuess() {
@@ -32,11 +32,11 @@ export default function useGame(questions, preferences, pack = null) {
     const request = { id: crypto.randomUUID(), questionId: currentQuestion.id, questionIndex: state.questionIndex, guessId: guess.id };
     dispatch({ type: 'challenge-start', request });
     try {
-      const response = await fetch(pack ? '/api/question-lab' : '/api/challenge', { method: 'POST',
+      const response = await fetch(pack ? '/api/play' : '/api/challenge', { method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ questionId: currentQuestion.id, guess: guess.value,
           ...(!pack && currentQuestion.localization && { localization: { locale, unitSystem: currentQuestion.localization.unitSystem } }),
-          ...(pack && { action: 'challenge', id: pack.id }) }), signal: AbortSignal.timeout(15000) });
+          ...(pack && { action: 'challenge', verified: Boolean(pack.verified), id: pack.id }) }), signal: AbortSignal.timeout(15000) });
       const payload = await response.json();
       if (!response.ok || !payload.result || typeof payload.result.success !== 'boolean') throw new Error();
       if (payload.result.success && (payload.result.question?.id !== request.questionId

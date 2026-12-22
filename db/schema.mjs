@@ -19,6 +19,7 @@ export async function applySchema(client) {
 	const sql = await readFile(new URL("./schema.sql", import.meta.url), "utf8");
 	await client.query(sql);
 	await applyLabSchema(client);
+	await client.query(await readFile(new URL('./verified.sql', import.meta.url), 'utf8'));
 	await applyTraceSchema(client);
 }
 

@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, CheckCircle, ExternalLink } from 'react-feather';
 import { getGuessDifference } from '@/features/game/game-rules.mjs';
 import styles from './GameResult.module.css';
 import { useGameId } from '@/features/game/GameIds';
+import Start from '../Game/Start';
+import Report from './Report';
 import Link from 'next/link';
 
 /** @param {{ result: import('@/features/game/game-rules.mjs').ChallengeResult, onNextRound: () => void, error: string | null, pending: boolean, preferences: import('react').ReactNode, headingRef: import('react').RefObject<HTMLHeadingElement | null> }} props */
@@ -70,12 +72,13 @@ export default function GameResult({
           {(sourceLabel || src) && <p className={styles.source}>{t("Source:")} {src ? <a href={src} target='_blank' rel='noreferrer'>{sourceLabel ? t(sourceLabel) : t("View reference")}<ExternalLink size={12} aria-hidden='true' /><span className={styles.srOnly}> {t("(opens in a new tab)")}</span></a> : t(sourceLabel)}</p>}
         </section>}
 
+      {pack && <Report pack={pack} questionId={question.id} />}
       <footer className={styles.actions}>
         {preferences}
         {error && <p className={styles.error} role='alert'>{t(error)}</p>}
         {complete && pack ? <>
           <p className={styles.packSummary} role='status'><strong>{t('Pack complete')}</strong><br /><span>{t('{played} of {total} available questions played.', { played: playedCount, total: pack.questions.length })}</span></p>
-          <Link className='button' href='/question-lab?configure=1'>{t('Generate another batch')}<ArrowRight size={17} aria-hidden='true' /></Link>
+          {pack.verified ? <Start /> : <Link className='button' href='/question-lab?configure=1'>{t('Generate another batch')}<ArrowRight size={17} aria-hidden='true' /></Link>}
         </> : <button className='button' onClick={onNextRound} disabled={pending}>{t("Play another round")}<ArrowRight size={17} aria-hidden='true' /></button>}
         {pack && <nav className={styles.packNavigation} aria-label={t('Batch navigation')}>
           <Link className='button button-secondary' href='/question-lab'>{t('Back to AI Lab')}</Link>

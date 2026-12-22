@@ -28,7 +28,7 @@ export const labActionSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('report'), id: packIdSchema, questionId: id }),
 ]);
 
-export async function readLabBody(request) {
+export async function readLabBody(request, schema = labActionSchema) {
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new Error('Invalid content type');
   const reader = request.body?.getReader();
   if (!reader) throw new Error('Missing body');
@@ -43,7 +43,7 @@ export async function readLabBody(request) {
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  return labActionSchema.parse(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+  return schema.parse(JSON.parse(Buffer.concat(chunks).toString('utf8')));
 }
 
 const databaseDiagnostics = {

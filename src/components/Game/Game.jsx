@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useI18n } from '@/i18n/LocalizationProvider';
 
 import { useEffect, useRef } from "react";
+import Start from "./Start";
 import QuestionCard from "../QuestionCard";
 import GameResult from "../GameResult";
 import GuessSection from "../GuessSection";
@@ -43,7 +45,8 @@ export default function Game({ questions, options, pack = null }) {
 				canReset={state.phase === "playing" && state.isLocked && state.guesses.length > 0}
 				onResetGuesses={game.resetGuesses}
 			/>
-			{pack && <ExperimentalPack pack={pack} questionId={currentQuestion?.id} index={state.questionIndex} showNavigation={state.phase !== 'result'} />}
+			{!pack && <Start />}
+            {pack?.verified ? <p style={{padding:16,textAlign:'center'}}>{locale==='pt-BR'?'Verificado · Sistema Solar':'Verified · Solar System'} · {state.questionIndex+1}/10 · <Link href="/">{locale==='pt-BR'?'Início':'Home'}</Link></p> : pack && <ExperimentalPack pack={pack} questionId={currentQuestion?.id} index={state.questionIndex} showNavigation={state.phase !== 'result'} />}
 			{state.phase === "result" && state.challenge?.success ? (
 				<GameResult result={state.challenge} onNextRound={game.startNextRound} error={state.roundError} pending={pending || game.packComplete} complete={game.packComplete} pack={pack} playedCount={state.playedQuestionIds?.length ?? 0} preferences={preferenceControls} headingRef={headingRef} />
 			) : (
