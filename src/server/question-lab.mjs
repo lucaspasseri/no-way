@@ -6,6 +6,7 @@ import { questionError } from '../../db/question-validation.mjs';
 import { publicQuestion, getQuestionOptions } from './questions.mjs';
 import { labConfigSchema, maxAttempts, packIdSchema } from '../features/lab/config.mjs';
 import { resolveChallenge, validateGuess } from '../features/game/game-rules.mjs';
+import { mixSurprise } from './surprise.mjs';
 import { advanceGeneration } from './lab-generation.mjs';
 import { cooldownUntil, publicDiscovery, publicModels, publicRecovery, sanitizePublicDetails } from '../features/lab/diagnostics.mjs';
 import { cooldownNamespace, createCooldownStore, requestScope } from '../../db/openrouter-cooldowns.mjs';
@@ -15,6 +16,8 @@ import { cooldownDetails } from './lab-recovery.mjs';
 
 export function publicPack(row) {
   const { questions, attempts, rejected, status, lastError: storedError, reports = [] } = row.data;
+  const ordered = row.config.topicMode === 'surprise' && ['ready', 'partial'].includes(status)
+    ? mixSurprise(questions) : questions;
   const remaining = Math.max(0, maxAttempts(row.config.count) - attempts);
   // Packs created before detailed errors, or explicitly finished after a failure,
   // must not advertise retries once they are closed.
@@ -29,7 +32,7 @@ export function publicPack(row) {
     models: publicModels({ request: { primaryModel: row.data.models?.primary, fallbackModels: row.data.models?.fallbacks },
       routing: { successfulModel: row.data.models?.successful, confirmedAttempts: row.data.models?.confirmedAttempts?.map(model => ({ model })), notSelected: row.data.models?.notSelected } }),
     verification: 'unverified', reported: reports,
-    questions: questions.map(question => ({ ...publicQuestion(question), contentLocale: row.config.locale ?? 'en', origin: 'ai', status: 'generated', verification: 'unverified' })) };
+    questions: ordered.map(question => ({ ...publicQuestion(question), contentLocale: row.config.locale ?? 'en', origin: 'ai', status: 'generated', verification: 'unverified' })) };
 }
 
 /** Private temporary packs use the existing candidate schema, not canonical taxonomy writes. */

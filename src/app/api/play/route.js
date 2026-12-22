@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getPool } from '../../../../db/pool.mjs';
 import { requestIdentity, newIdentity, identityCookie, readLabBody } from '@/server/lab-http.mjs';
 import { catalog, selectPack } from '@/server/verified.mjs';
+import { playAvailability } from '@/server/play-availability.mjs';
 import { publicQuestion } from '@/server/questions.mjs';
 import { questionLab } from '@/server/question-lab.mjs';
 import { validateGuess, resolveChallenge } from '@/features/game/game-rules.mjs';
@@ -39,9 +40,17 @@ export async function POST(request) {
         if (!q) return fail(404);
         result=resolveChallenge(fields.guess,{...publicQuestion(q),answer:q.answer,src:q.sourceUrl,explanation:q.explanation,verification:'verified'});
       } else result=await questionLab.challenge(id,owner,questionId,fields.guess);
-      if (result.success) {
-        const table=verified?'verified_packs':'question_lab_packs';
-        await pool.query(`UPDATE public.${table} SET data=jsonb_set(data,ARRAY[$3::text],'true') WHERE id=$1 AND owner_hash=$2`,[id,owner,'shown'+questionId]);
+      if (result.success && (await playAvailability()).reporting) {
+        const table = verified ? 'verified_packs' : 'question_lab_packs';
+        try {
+          const reveal = await pool.query(`UPDATE public.${table}
+            SET data=jsonb_set(data,ARRAY[$3::text],'true')
+            WHERE id=$1 AND owner_hash=$2 AND expires_at>now()`, [id, owner, 'shown'+questionId]);
+          result.canReport = reveal.rowCount === 1;
+        } catch {
+          // A failed reveal marker disables feedback, not the completed round.
+          result.canReport = false;
+        }
       }
       return Response.json({result});
     } catch { return fail(503); }

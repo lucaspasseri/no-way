@@ -25,6 +25,7 @@ async function round(){
 }
 async function report(){
   await page.getByText(/Report questionable answer|Sinalizar resposta duvidosa/).filter({visible:true}).first().click();
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('select[name=category]:visible').selectOption('answer');
   await page.locator('input[name=answer]:visible').fill('123');
   await click('details form button.button');
@@ -38,7 +39,10 @@ try {
     await page.context().addCookies([{name:'no-way-preferences',value:encodeURIComponent(JSON.stringify({locale,unitSystem:'original'})),url}]);
     await page.goto(url);
     if(i===0) {await round();await page.goto(url);}
-    await page.getByRole('button',{name:/Play verified|Jogar ·/}).click();
+    const solar = page.getByRole('button', { name: /Solar System|Sistema Solar/ });
+    assert.equal(await solar.count(), 0);
+    await page.getByRole('button', { name: /Game settings|Configurações do jogo/ }).click();
+    await solar.click();
     await page.waitForURL('**/verified/*');
     const id=page.url().split('/').pop();
     const {rows:[{data}]}=await db.query('SELECT data FROM verified_packs WHERE id=$1',[id]);
@@ -77,5 +81,22 @@ try {
   const saved=await db.query('SELECT context FROM question_reports WHERE id=$1',[snapshot.id]);
   assert.deepEqual(saved.rows[0].context,snapshot.context);
   console.log('Lab and verified reports saved');
+
+  // Simulate an existing installation before the additive migration.
+  await db.query('ALTER TABLE verified_packs RENAME TO test_packs; ALTER TABLE question_reports RENAME TO test_reports');
+  try {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Game settings' }).click();
+    assert.equal(await page.getByRole('button', { name: /Solar System/ }).count(), 0);
+    await page.keyboard.press('Escape');
+    await round();
+    await page.goto(url + '/question-lab/play/' + id);
+    await round();
+    assert.equal(await page.getByText('Report questionable answer', { exact: true }).count(), 0);
+    assert.equal(await page.locator('form [name=category]').count(), 0);
+    console.log('Classic and Lab play work with optional controls hidden');
+  } finally {
+    await db.query('ALTER TABLE test_packs RENAME TO verified_packs; ALTER TABLE test_reports RENAME TO question_reports');
+  }
 } catch(e){console.log((await page.locator('body').innerText()).slice(-900));throw e;}
 finally {await browser.close();await db.end();}

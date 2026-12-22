@@ -72,7 +72,7 @@ export default function GameResult({
           {(sourceLabel || src) && <p className={styles.source}>{t("Source:")} {src ? <a href={src} target='_blank' rel='noreferrer'>{sourceLabel ? t(sourceLabel) : t("View reference")}<ExternalLink size={12} aria-hidden='true' /><span className={styles.srOnly}> {t("(opens in a new tab)")}</span></a> : t(sourceLabel)}</p>}
         </section>}
 
-      {pack && <Report pack={pack} questionId={question.id} />}
+      {pack && result.canReport && <Report pack={pack} questionId={question.id} />}
       <footer className={styles.actions}>
         {preferences}
         {error && <p className={styles.error} role='alert'>{t(error)}</p>}

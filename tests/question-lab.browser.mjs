@@ -57,8 +57,10 @@ export default async function verifyQuestionLab(page, { baseURL = 'http://127.0.
     await page.getByRole('heading', { name: 'Challenge successful!', exact: true }).waitFor();
     check(await page.getByText('Generated answer', { exact: true }).isVisible(), 'Experimental outcomes must not claim factual correctness');
     check(await page.getByText('Correct Answer', { exact: true }).count() === 0, 'Curated correctness label must not appear for generated answers');
-    await page.getByRole('button', { name: 'Report questionable answer', exact: true }).click();
-    await page.getByRole('button', { name: 'Question reported', exact: true }).waitFor();
+    await page.getByText('Report questionable answer', { exact: true }).click();
+    await page.getByRole('combobox', { name: 'Reason', exact: true }).selectOption('answer');
+    await page.getByRole('button', { name: 'Send report', exact: true }).click();
+    await page.getByText('Question reported', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Play another round', exact: true }).click();
     const seen = [pack.questions[0].question];
     for (let index = 1; index < 10; index++) {

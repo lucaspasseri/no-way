@@ -115,3 +115,57 @@ it('uses public topic context and carries screening feedback into the next reque
   assert.ok(request.avoid.length > 0 && request.avoid.length <= 8);
   assert.ok(!JSON.stringify(request).includes(privateBank[0].question));
 });
+
+it('rotates Surprise me suggestions, avoids covered categories and keeps the same request budget', async () => {
+  const requests = [];
+  const generate = async options => {
+    requests.push(options);
+    return { candidates: labCandidates.slice(0, 2), model: 'test/model' };
+  };
+  const trace = { packId: '00000000-0000-4000-8000-000000000001' };
+  const first = await advanceGeneration(defaultLabConfig, initial(), [], generate, trace);
+  await advanceGeneration(defaultLabConfig, first, [], generate, trace);
+  await advanceGeneration({ ...defaultLabConfig, topicMode: 'custom', topic: 'surprise me' }, initial(), [], generate);
+  const [a, b, custom] = requests;
+  assert.equal(a.surprise, true);
+  assert.equal(a.count, 2);
+  assert.equal(a.avoid.length, 8);
+  assert.equal(a.preferences.topic.split(' / ').length, 2);
+  assert.notEqual(a.preferences.topic, b.preferences.topic);
+  assert.doesNotMatch(b.preferences.topic, /mathematics|science/);
+  assert.equal(custom.surprise, false);
+  assert.equal(custom.preferences.topic, 'surprise me');
+});
+
+it('screens empty edition references, repeated team sizes and implicit conversions only for Surprise me', async () => {
+  const base = { ...labCandidates[4], answer: 6 };
+  const poor = [
+    { ...base, question: 'In the 1972 edition, how many players are on a standard croquet court per side during a game?' },
+    { ...base, question: 'In the 2018 edition, how many players are on a standard cricket squad per side during a match?' },
+    { ...base, question: 'Under United States customary units, how many US fluid ounces are in one US gallon?',
+      category: 'science', answer: 128, unit: 'US fluid ounces', measurement: { dimension: 'volume', unit: 'fl_oz_us', value: 128 } },
+  ];
+  const generate = async () => ({ candidates: [...poor, labCandidates[3]], model: 'test/model' });
+  const retry = { ...initial(), attempts: 1, lastBatch: { rejected: 2 } };
+  const pack = await advanceGeneration(defaultLabConfig, retry, [], generate);
+  assert.deepEqual(pack.lastBatch.reasons, { AMBIGUOUS_QUESTION: 2, UNSAFE_CONVERSION: 1 });
+  assert.deepEqual(pack.questions.map(q => q.question), [labCandidates[3].question]);
+  const custom = await advanceGeneration({ ...defaultLabConfig, topicMode: 'custom', topic: 'Sports' }, retry, [], generate);
+  assert.equal(custom.questions.length, 4);
+  const teams = await advanceGeneration(defaultLabConfig, initial(), [], async () => ({
+    candidates: [labCandidates[4], { ...base, question: 'How many players are on the ice per team during regulation hockey?' }],
+  }));
+  assert.deepEqual(teams.lastBatch.reasons, { REPEATED_FORMAT: 1 });
+});
+
+it('deals varied previews and play order without rewriting stored IDs, disclosing answers or changing custom packs', () => {
+  const questions = [4, 11, 1, 3].map((index, i) => ({ ...labCandidates[index], id: i + 1 }));
+  const data = { ...initial(), status: 'partial', questions };
+  const shuffled = publicPack({ config: defaultLabConfig, data });
+  assert.deepEqual(shuffled.questions.map(q => q.id), [1, 3, 4, 2]);
+  assert.ok(shuffled.questions.every(q => !('answer' in q)));
+  for (const topicMode of ['custom', 'categories']) {
+    assert.deepEqual(publicPack({ config: { ...defaultLabConfig, topicMode }, data }).questions.map(q => q.id), [1, 2, 3, 4]);
+  }
+  assert.deepEqual(questions.map(q => q.id), [1, 2, 3, 4]);
+});

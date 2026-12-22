@@ -46,3 +46,27 @@
     padding: 15px 20px;
   }
 }
+
+.start {
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.start button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-outline);
+  border-radius: 12px;
+  background: var(--color-surface-card);
+  color: var(--color-primary);
+  cursor: pointer;
+  text-align: start;
+}
+.start button:hover { border-color: var(--color-primary); }
+.start span { flex: 1; font-size: 13px; font-weight: 700; }
+.start small { display: block; color: var(--color-muted); font-size: 11px; font-weight: 500; }
+.start p { margin-block: 8px; }

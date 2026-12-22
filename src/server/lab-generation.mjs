@@ -1,3 +1,4 @@
+import { checkSurprise, surpriseTopics } from './surprise.mjs';
 import { redactText } from '../lib/openrouter-trace-safety.mjs';
 import { duplicateLabel, reminderLine, reminderStrategy } from '../../db/lab-duplicate-reminders.mjs';
 import { canonicalFactKey, factKey, mergeFacts } from '../../db/lab-facts.mjs';
@@ -53,7 +54,7 @@ function generationFailure(error, remaining) {
 
 const validationCodes = new Set(['WRONG_LOCALE', 'INVALID_MEASUREMENT', 'AMBIGUOUS_UNIT', 'INCOMPATIBLE_UNIT',
   'UNSAFE_CONVERSION', 'MISSING_MEASUREMENT', 'INVALID_CANDIDATE', 'AMBIGUOUS_QUESTION', 'IMPRECISE_QUESTION',
-  'MISSING_UNIT', 'REFERENCE_DATE_REQUIRED', 'DUPLICATE_QUESTION', 'DUPLICATE_FACT']);
+  'MISSING_UNIT', 'REPEATED_FORMAT', 'REFERENCE_DATE_REQUIRED', 'DUPLICATE_QUESTION', 'DUPLICATE_FACT']);
 
 export function screeningFailure(error, { stage }) {
   const rule = Object.hasOwn(screeningReasons, error?.message) ? screeningReasons[error.message] : null;
@@ -138,8 +139,9 @@ export async function advanceGeneration(config, data, existing, generate = gener
       && (config.topicMode !== 'categories' || config.categories.includes(row.category)));
     const avoid = Array.from({ length: Math.min(compactStrategy(data.strategy) ? 2 : (seedCounts.get(data.strategy) ?? 8), relevant.length) }, (_, index) =>
       relevant[(data.attempts * 8 + index) % relevant.length].question);
-    const parameters = { count: requestedCount, trace,
-      preferences: { topic: config.topicMode === 'custom' ? config.topic : config.topicMode === 'surprise' ? 'surprise me' : '',
+    const surprise = config.topicMode === 'surprise';
+    const parameters = { count: requestedCount, trace, surprise,
+      preferences: { topic: config.topicMode === 'custom' ? config.topic : surprise ? surpriseTopics(data, requestedCount, tracing?.packId) : '',
         categories: config.topicMode === 'categories' ? config.categories : [], difficulty: config.difficulty,
         locale: config.locale ?? 'en', unitSystem: config.unitSystem ?? 'original',
         knowledge: config.knowledge, challenge: config.knowledge === 'custom' ? config.challenge : '' },
@@ -186,6 +188,7 @@ export async function advanceGeneration(config, data, existing, generate = gener
       const diagnostic = {};
       try {
         const accepted = screenLabCandidate(candidate, comparison, config, diagnostic);
+        if (surprise) checkSurprise(accepted.question, next.questions);
         if (optimized) {
           diagnostic.stage = 'fact_memory';
           const key = normalize(batch.factLabels?.[index] ?? '');

@@ -7,6 +7,7 @@ import styles from './QuestionCard.module.css';
 import { useGameId } from '@/features/game/GameIds';
 export default function QuestionCard({
   currentQuestion,
+  packNumber,
   isLocked,
   canChangeQuestion,
   pending,
@@ -40,7 +41,7 @@ export default function QuestionCard({
               <span className={styles.category} aria-label={`${t("Difficulty")}: ${difficulty ? metadataLabel(difficulty) : t("Not specified")}`}>{difficulty ? metadataLabel(difficulty) : t("Difficulty not specified")}</span>
             </div>
             <div className={styles.metadata}>
-              {id != null && <span className={styles.questionNumber}>#{String(curatedId ?? id).padStart(2, '0')}</span>}
+              {id != null && <span className={styles.questionNumber}>#{String(packNumber ?? curatedId ?? id).padStart(2, '0')}</span>}
               <span className={styles.status}>
                 {isLocked ? <Lock size={12} aria-hidden='true' /> : <Unlock size={12} aria-hidden='true' />}
                 {isLocked ? t("Locked") : t("Unlocked")}

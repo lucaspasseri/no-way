@@ -29,3 +29,13 @@ it('rejects approximate support for an exact year in both languages', () => {
     question: 'In which year did Apollo 11 land on the Moon?',
     explanation: 'Around 600 million people watched the landing in 1969.' }, [], english));
 });
+
+it('recognizes Portuguese trivia templates while allowing real events and measurements', async () => {
+  const { checkSurprise } = await import('./surprise.mjs');
+  assert.throws(() => checkSurprise('Na edição de 1972, quantos jogadores há por equipe?', []), { code: 'AMBIGUOUS_QUESTION' });
+  assert.throws(() => checkSurprise('Quantos mililitros há em um litro?', []), { code: 'UNSAFE_CONVERSION' });
+  assert.throws(() => checkSurprise('Quantos jogadores entram em campo por time no futebol?',
+    [{ question: 'Quantos jogadores há por equipe no vôlei?' }]), { code: 'REPEATED_FORMAT' });
+  assert.doesNotThrow(() => checkSurprise('Na edição de 2018 da Copa do Mundo, quantas seleções participaram?', []));
+  assert.doesNotThrow(() => checkSurprise('How many meters did the rover travel on its first drive?', []));
+});

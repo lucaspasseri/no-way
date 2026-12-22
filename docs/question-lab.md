@@ -10,6 +10,14 @@ preference. Audience levels and custom challenge descriptions guide generation
 without creating taxonomy records. The page and generation animation use the
 existing fonts, theme tokens, and buttons, with reduced-motion support.
 
+“Surprise me” rotates suggested subjects by pack and attempt, favoring
+categories that have appeared less often. It screens for unnamed editions,
+repeated team sizes and common unit conversions in English and Brazilian
+Portuguese. The preview and game show one question from each available
+category before repeating a category. Question IDs remain stable for
+challenges and reports. Custom topics and selected categories keep their
+original order and screening rules.
+
 ## Install and configuration
 
 The existing `DATABASE_URL`, `OPENROUTER_API_KEY`, and optional `OPENROUTER_MODEL`
@@ -127,7 +135,8 @@ because the current synchronous API does not stream those phases.
 2. `advance`: generate up to two candidates, screen each, save accepted items.
 3. Repeat `advance` while generating; finish when full or the retry budget expires.
 4. `finish`: keep an available partial pack without further provider calls.
-5. `challenge` / `report`: use owner-scoped pack questions during gameplay.
+5. The legacy `challenge` and `report` actions remain available. Gameplay uses
+   `POST /api/play` for challenges and feedback.
 
 `GET /api/question-lab?id=…` retrieves an answer-free projection for resuming.
 UUID creation IDs and expected attempt numbers make repeated submissions
@@ -178,9 +187,11 @@ These checks are **not factual verification**. Answers, explanations, model,
 generation time, suggested source URL, and reference date stay in the private pack
 JSON. Questions remain `origin=ai`, `status=generated`,
 `verification=unverified`; there is no validated/curated promotion. Suggested
-sources are not fetched or claimed to be verified. A report stores a bounded flag
-with the temporary pack; it is not an operator review or a permanent moderation
-queue. Input/output screening is deliberately conservative and cannot detect all
+sources remain unchecked. The legacy report action stores a temporary flag.
+The result form saves a separate snapshot in `question_reports` for manual
+review. It stays hidden when storage is unavailable. See the
+[upgrade and review guide](verified-release.md) for setup and triage.
+Input/output screening is deliberately conservative and cannot detect all
 inappropriate, irrelevant, answer-giving, or inaccurate model content.
 
 Every public preview/step/page projection uses the existing `publicQuestion`

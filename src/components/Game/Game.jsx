@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useI18n } from '@/i18n/LocalizationProvider';
 
 import { useEffect, useRef } from "react";
-import Start from "./Start";
 import QuestionCard from "../QuestionCard";
 import GameResult from "../GameResult";
 import GuessSection from "../GuessSection";
@@ -16,8 +15,8 @@ import styles from "./Game.module.css";
 import ExperimentalPack from "../QuestionLab/ExperimentalPack";
 import { GameIdScope } from "@/features/game/GameIds";
 
-/** @param {{ questions: import('@/features/game/game-rules.mjs').Question[], options: import('@/features/game/question-selection.mjs').QuestionOptions }} props */
-export default function Game({ questions, options, pack = null }) {
+/** @param {{ questions: import('@/features/game/game-rules.mjs').Question[], options: import('@/features/game/question-selection.mjs').QuestionOptions, verifiedAvailable?: boolean, pack?: object }} props */
+export default function Game({ questions, options, pack = null, verifiedAvailable = false }) {
 	const { locale } = useI18n();
 	const [preferences, updatePreferences] = useQuestionPreferences(options);
 	const game = useGame(questions, preferences, pack);
@@ -41,11 +40,11 @@ export default function Game({ questions, options, pack = null }) {
 		<GameIdScope packId={pack?.id}>
 		<div className={styles.container}>
 			<LayoutHeader
+				verifiedAvailable={!pack && verifiedAvailable}
 				totalQuestions={options.total}
 				canReset={state.phase === "playing" && state.isLocked && state.guesses.length > 0}
 				onResetGuesses={game.resetGuesses}
 			/>
-			{!pack && <Start />}
             {pack?.verified ? <p style={{padding:16,textAlign:'center'}}>{locale==='pt-BR'?'Verificado · Sistema Solar':'Verified · Solar System'} · {state.questionIndex+1}/10 · <Link href="/">{locale==='pt-BR'?'Início':'Home'}</Link></p> : pack && <ExperimentalPack pack={pack} questionId={currentQuestion?.id} index={state.questionIndex} showNavigation={state.phase !== 'result'} />}
 			{state.phase === "result" && state.challenge?.success ? (
 				<GameResult result={state.challenge} onNextRound={game.startNextRound} error={state.roundError} pending={pending || game.packComplete} complete={game.packComplete} pack={pack} playedCount={state.playedQuestionIds?.length ?? 0} preferences={preferenceControls} headingRef={headingRef} />
@@ -53,6 +52,7 @@ export default function Game({ questions, options, pack = null }) {
 				<>
 					<div className={styles.content}>
 						<QuestionCard
+							packNumber={pack?.config?.topicMode === 'surprise' ? questions.findIndex(q => q.id === currentQuestion?.id) + 1 : undefined}
 							headingRef={headingRef}
 							currentQuestion={currentQuestion?.localization ? { ...currentQuestion, question: currentQuestion.localization.texts[locale] ?? currentQuestion.localization.texts.en } : currentQuestion}
 							isLocked={state.isLocked}

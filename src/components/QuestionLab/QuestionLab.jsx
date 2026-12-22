@@ -3,7 +3,7 @@
 import { useI18n } from "@/i18n/LocalizationProvider";
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, Layers, RefreshCw, Shuffle, Sliders, Star, Zap } from 'react-feather';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Cpu, Globe, Layers, RefreshCw, Shuffle, Sliders, Star, Zap } from 'react-feather';
 import { defaultLabConfig, labConfigSchema, labChunkSize, topicLabel } from '@/features/lab/config.mjs';
 import { labRequest } from '@/features/lab/client.mjs';
 import { cooldownActive, cooldownUntil } from '@/features/lab/diagnostics.mjs';
@@ -236,19 +236,12 @@ export default function QuestionLab({
       </div><div className={styles.experimental}><Zap size={15} /><span>{t("Experimental")}<br /><small>{t("Fresh from the imagination")}</small></span></div>
     </header>
 
-    {pack && !editing && <p role='status'>{t('This pack keeps its original language and measurements. New preferences apply to new packs.')} · {pack.config.locale ?? 'en'} · {t(pack.config.unitSystem === 'metric' ? 'Metric' : 'Original units')}</p>}
+    {pack && !editing && <div className={styles.packSettings} role="status">
+      <strong><Globe size={14} aria-hidden />{t(pack.config.locale === 'pt-BR' ? 'Brazilian Portuguese' : 'English')} · {t(pack.config.unitSystem === 'metric' ? 'Metric' : 'Original units')}</strong>
+      <span>{t('Changes to language and units apply to new packs.')}</span>
+    </div>}
     <div className={styles.notice}><span aria-hidden='true'>✳</span><p><strong>{t("Curiosity welcome. A little skepticism, too.")}</strong> {t("AI can get facts wrong. Packs are generated and structurally screened, but their answers are not independently verified. Just for casual play.")}</p></div>
     {unavailable && <p role='alert' className={styles.error}>{t("The question database is unavailable. Please try again later.")}</p>}
-    {!editing && pack?.discovery && <details><summary>{t('Free model availability')}</summary>
-      <p>{t('Discovered')} · {pack.discovery.discovered.join(', ') || '—'}</p>
-      <p>{t('Eligible endpoints by model')} · {pack.discovery.eligible.join(', ') || '—'}</p>
-      {pack.discovery.excluded?.map(item => <p key={item.id}>{item.id} · {t(item.reason)}</p>)}
-      <p>{t('Confirmed schema compatibility')} · {pack.discovery.confirmed.join(', ') || '—'}</p>
-      <p>{t('Last requested model')} · {pack.recovery?.steps?.findLast(step => step.action === 'request')?.model ?? '—'}</p>
-      <p>{t('Provider-confirmed attempts')} · {pack.models?.confirmedAttempts?.join(', ') || '—'}</p>
-      <p>{t('Responding model')} · {pack.models?.successful ?? '—'}</p>
-      <p>{t('Remaining attempts')} · {pack.maxAttempts - pack.attempts}</p>
-    </details>}
     {!busy && (!details || dismissed) && recovered && <RecoverySummary recovery={recovered} />}
     {details && !busy && !dismissed && <LabErrorResult details={details} pack={pack} now={now}
       onRetry={() => generate(pack?.status === 'generating')} onSettings={edit}
@@ -315,6 +308,30 @@ export default function QuestionLab({
       </form>
       <aside className={styles.recipe}><div className={styles.recipeTop}><span>{t("THE RECIPE")}</span><span>✳</span></div><PackArt topic={t(topicLabel(config, locale))} count={config.count} /><div className={styles.recipeDetails}><h3>{t("A pack with your name on it.")}</h3><p>{t('{count} numerical questions · {difficulty} difficulty · {level}', { count: config.count, difficulty: metadataLabel(config.difficulty), level: t(levels[config.knowledge]) })}</p><ul><li><Check size={14} />{t("Made for the way you play")}</li><li><Check size={14} />{t("Answers hidden until the reveal")}</li><li><Check size={14} />{t("Your regular game stays saved")}</li></ul></div><div className={styles.recipeNote}>{t("A small experiment in big curiosity.")}<br />{t("What will you discover?")}</div></aside>
     </div>}
+    {!editing && pack?.discovery && <ModelAvailability pack={pack} />}
     <footer className={styles.labFooter}><span>NO WAY LABS <span aria-hidden='true'>✳</span> {t("KEEP ASKING.")}</span><Link href='/'>{t("Return to regular gameplay")}<ArrowRight size={14} /></Link></footer>
   </main>;
+}
+
+function ModelAvailability({ pack }) {
+  const { t } = useI18n();
+  const { discovery, models, recovery } = pack;
+  const rows = [
+    ['Discovered', discovery.discovered],
+    ['Eligible endpoints by model', discovery.eligible],
+    ...discovery.excluded.map(({ id, reason }) => [reason, [id]]),
+    ['Confirmed schema compatibility', discovery.confirmed],
+    ['Last requested model', [recovery?.steps?.findLast(step => step.action === 'request')?.model]],
+    ['Provider-confirmed attempts', models?.confirmedAttempts ?? []],
+    ['Responding model', [models?.successful]],
+    ['Remaining attempts', [String(pack.maxAttempts - pack.attempts)]],
+  ];
+
+  return <details className={styles.availability}>
+    <summary><Cpu size={15} aria-hidden />{t('Free model availability')}<ChevronDown size={16} aria-hidden /></summary>
+    <dl>{rows.map(([label, values]) => <div key={label + values.join(',')}>
+      <dt>{t(label)}</dt>
+      <dd>{values.length ? values.map(value => <span key={value}>{value ?? '—'}</span>) : '—'}</dd>
+    </div>)}</dl>
+  </details>;
 }

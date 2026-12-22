@@ -55,3 +55,21 @@ it('requests native localized generation with explicit unit metadata and unchang
     assert.deepEqual(result.candidates, []);
   }
 });
+
+it('sends the themed mix to both structured and prompt-only routes without changing custom prompts', async () => {
+  for (const locale of ['en', 'pt-BR']) for (const surprise of [true, false]) {
+    request = async options => {
+      for (const prompt of [options.prompt, options.instancePrompt]) {
+        assert.equal(prompt.includes('surprising, guessable number'), surprise);
+        assert.ok(prompt.includes('space mission'));
+        assert.equal(prompt.includes('invented editions'), surprise);
+        assert.match(prompt, locale === 'pt-BR' ? /Brazilian Portuguese/ : /English/);
+      }
+      assert.equal(options.maxOutputTokens, 1200);
+      return { model: 'test/model', text: '{"candidates":[]}' };
+    };
+    await generateCandidates({ count: 2, allowPartial: true, surprise, model: 'test/model',
+      selection: { eligible: [{ model: 'test/model', format: 'prompt' }] },
+      preferences: { locale, topic: 'space mission', difficulty: 'mixed' } });
+  }
+});

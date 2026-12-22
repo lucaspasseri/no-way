@@ -4,12 +4,14 @@ import { useI18n } from "@/i18n/LocalizationProvider";
 import { useRef } from 'react';
 import { RotateCcw, Settings, X } from 'react-feather';
 import Link from 'next/link';
+import Start from '../Game/Start';
 import ToggleTheme from '../ToggleTheme';
 import styles from './GameSettings.module.css';
 import { useGameId } from '@/features/game/GameIds';
 
-/** @param {{ canReset: boolean, onResetGuesses: () => void }} props */
+/** @param {{ verifiedAvailable?: boolean, canReset: boolean, onResetGuesses: () => void }} props */
 export default function GameSettings({
+  verifiedAvailable = false,
   canReset,
   onResetGuesses
 }) {
@@ -35,6 +37,7 @@ export default function GameSettings({
       }}>
         <div className={styles.heading}><h2 id={titleId}>{t("Game settings")}</h2><button className={styles.close} aria-label={t('Close settings')} onClick={close}><X size={20} aria-hidden='true' /></button></div>
         <Link href='/question-lab' className={styles.labLink} onClick={close}>{t("✳ AI Question Lab")} <span>{t("Experimental")}</span></Link>
+        {verifiedAvailable && <Start onStarted={close} />}
         <fieldset className={styles.localization}>
           <legend>{t('Language & Measurements')}</legend>
           <label htmlFor={hintId + '-language'}>{t('Language')}</label>

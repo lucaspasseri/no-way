@@ -1,7 +1,7 @@
 /** @typedef {{ id: string, value: number }} Guess */
 /** @typedef {{ id: number, question: string, answer?: string | number, category?: string, unit?: string, difficulty?: string, referenceDate?: string, explanation?: string, 'src-label'?: string, src?: string, curatedId?: number }} Question */
 /** @typedef {'playing' | 'result'} GamePhase */
-/** @typedef {{ success: true, guess: number, answer: number, question: Question }} ChallengeResult */
+/** @typedef {{ success: true, guess: number, answer: number, question: Question, canReport?: boolean }} ChallengeResult */
 /** @typedef {ChallengeResult | { success: false }} ChallengeOutcome */
 /** @typedef {{ id: string, questionId: number, questionIndex: number, guessId: string }} ChallengeRequest */
 /** questionIndex tracks transitions for stale-challenge checks, never a curated ID. */
