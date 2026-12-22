@@ -42,7 +42,8 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
     const rotated = [...shortlist.slice(offset), ...shortlist.slice(0, offset)];
     offset = (offset + 8) % Math.max(1, shortlist.length);
     const rank = id => preferred.includes(id) ? preferred.indexOf(id) : Infinity;
-    const checked = rotated.sort((a,b) => rank(a.id) - rank(b.id)).slice(0, 12);
+    const tier = item => formatFor(item, allowAlternatives) === 'json_schema' ? 0 : 1;
+    const checked = rotated.sort((a,b) => tier(a) - tier(b) || rank(a.id) - rank(b.id)).slice(0, 12);
     const results = await Promise.allSettled(checked.map(async model => {
       const detail = await json(base + '/' + model.id + '/endpoints', signal);
       if (detail.id !== model.id) return [];
@@ -72,8 +73,12 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
           })]);
         } finally { clearTimeout(timer); }
       }
-      const eligible = snapshot.endpoints.filter(e => (!allowAlternatives || !alternativeModel || e.format === 'json_schema' || e.model === alternativeModel)
+      const capable = snapshot.endpoints.filter(e => (!allowAlternatives || !alternativeModel || e.format === 'json_schema' || e.model === alternativeModel)
         && e.context >= input + output && e.output >= output && e.input >= input);
+      // A model uses one request adapter. Never expose a prompt route alongside
+      // a usable strict endpoint for that model.
+      const strict = new Set(capable.filter(e => !allowAlternatives || e.format === 'json_schema').map(e => e.model));
+      const eligible = capable.filter(e => !strict.has(e.model) || !allowAlternatives || e.format === 'json_schema');
       const prefs = preferences();
       const recent = id => {
         const stat = history.get(id);
@@ -83,7 +88,7 @@ export function createFreeRegistry({ fetcher = (...args) => fetch(...args), now 
       const rank = id => prefs.includes(id) ? prefs.indexOf(id) : Infinity;
       const latency = id => recent(id)?.latency ?? Infinity;
       const models = [...new Set(eligible.map(e => e.model))].sort((a,b) =>
-        score(b) - score(a) || rank(a) - rank(b) || latency(a) - latency(b));
+        Number(strict.has(b)) - Number(strict.has(a)) || score(b) - score(a) || rank(a) - rank(b) || latency(a) - latency(b));
       return { models, discovered: snapshot.discovered, eligible, expires: snapshot.expires,
         excluded: snapshot.discovered.filter(id => !models.includes(id)).map(id => ({ id,
           reason: !snapshot.checked.includes(id) ? 'Endpoint check deferred' : snapshot.endpoints.some(e => e.model === id)

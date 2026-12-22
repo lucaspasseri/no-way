@@ -116,9 +116,36 @@ it('limits compatibility to the configured model while retaining strict routes',
   for (const alternativeModel of [id, 'other/model']) {
     const registry = createFreeRegistry({ allowAlternatives: true, alternativeModel, fetcher: async url =>
       Response.json({ data: url.endsWith('/models') ? [model] : { id, endpoints: [
-        { ...endpoint, tag: 'prompt', supported_parameters: ['reasoning', 'max_tokens'] }, endpoint,
+        { ...endpoint, tag: 'prompt', supported_parameters: ['reasoning', 'max_tokens'] }, { ...endpoint, max_completion_tokens: 3000 },
       ] } }) });
     const { eligible } = await registry.select();
-    assert.deepEqual(eligible.map(e => e.format), alternativeModel === id ? ['prompt', 'json_schema'] : ['json_schema']);
+    assert.deepEqual(eligible.map(e => e.format), ['json_schema']);
+    const larger = await registry.select({ output: 3001 });
+    assert.deepEqual(larger.eligible.map(e => e.format), alternativeModel === id ? ['prompt'] : []);
   }
+});
+
+it('restores strict priority after rediscovery despite fallback yield and ranks within tiers', async () => {
+  const lightning = 'nvidia/nemotron-3.5-lightning:free';
+  const other = 'example/second';
+  let clock = 0, online = true;
+  const catalog = [{ ...model, id: lightning, supported_parameters: ['reasoning','max_tokens'] },
+    model, { ...model, id: other }];
+  const fetcher = async url => {
+    if (url.endsWith('/models')) return Response.json({ data: catalog });
+    const item = catalog.find(m => url.endsWith('/' + m.id + '/endpoints'));
+    return Response.json({ data: { id: item.id, endpoints: [{ ...endpoint, model_id: item.id,
+      supported_parameters: item.supported_parameters, status: online || item.id === lightning ? 0 : -1 }] } });
+  };
+  const registry = createFreeRegistry({ fetcher, now: () => clock, allowAlternatives: true, alternativeModel: lightning });
+  registry.observe(lightning, 2, 2, true, 1);
+  registry.observe(id, 0, 2, true, 500);
+  assert.deepEqual((await registry.select()).models, [other, id, lightning]);
+  online = false;
+  clock += 61000;
+  assert.deepEqual((await registry.select()).models, [lightning]);
+  assert.deepEqual((await createFreeRegistry({ fetcher }).select()).models, []);
+  online = true;
+  clock += 61000;
+  assert.deepEqual((await registry.select()).models, [other, id, lightning]);
 });

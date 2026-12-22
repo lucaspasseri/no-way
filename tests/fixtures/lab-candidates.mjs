@@ -7,7 +7,7 @@ const facts = [
   ['How many players per side start a regulation association football match?', 11, 'sports'],
   ['How many keys does a standard modern grand piano have?', 88, 'culture'],
   ['How many squares make up a standard chessboard?', 64, 'culture'],
-  ['How many degrees are in one complete turn?', 360, 'mathematics'],
+  ['How many degrees are in one complete turn?', 360, 'mathematics', 'degrees'],
   ['How many days are in a Gregorian leap year?', 366, 'everyday'],
   ['How many chambers does a healthy adult human heart have?', 4, 'human-body'],
   ['How many bones form the standard adult human skeleton?', 206, 'human-body'],
@@ -23,6 +23,6 @@ const facts = [
   ['How many numbered chapters are in the original Alice’s Adventures in Wonderland?', 12, 'culture'],
   ['How many toes does a typical ostrich have on each foot?', 2, 'nature'],
 ];
-export const labCandidates = facts.map(([question, answer, category]) => ({ question, answer, category,
-  unit: 'count', difficulty: 'easy', explanation: `Test fixture: the defined numerical answer is ${answer}. This is not external factual verification.`,
+export const labCandidates = facts.map(([question, answer, category, unit = 'count']) => ({ question, answer, category,
+  unit, difficulty: 'easy', explanation: `Test fixture: the defined numerical answer is ${answer}. This is not external factual verification.`,
   sourceUrl: 'https://example.org/test-reference', referenceDate: null }));

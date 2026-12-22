@@ -24,6 +24,14 @@ export function screenLocalization(input, config) {
   if ((declared !== undefined && declared !== locale) || (locale === 'pt-BR' && declared !== locale)) throw questionError('WRONG_LOCALE', 'Wrong question language.');
   const text = candidate.question?.toLowerCase() ?? '';
   if (locale === 'pt-BR' && (!/\b(quantos|quantas|qual|em que|segundo|de acordo|sob|na |no )/i.test(text) || /\b(how many|what is|according to)\b/i.test(text))) throw questionError('WRONG_LOCALE', 'Wrong question language.');
+  // A number of objects may have a measured property. Only check the
+  // requested quantity, and disambiguate degrees from academic credentials.
+  if (candidate.unit === 'count') {
+    const angle = /\b(?:how many degrees|quantos graus)\b/.test(text)
+      && /(?<!\p{L})(?:angles?|rotation|turn|ângulos?|rotação|volta)(?!\p{L})/u.test(text);
+    const duration = /\b(?:how many (?:seconds|minutes|hours|days|weeks|months|years) (?:did|does|will) .+ (?:last|take)|quant[oa]s (?:segundos|minutos|horas|dias|semanas|meses|anos) (?:durou|dura|durará|levou|leva))(?=\s|\?)/u.test(text);
+    if (angle || duration) throw questionError('INVALID_MEASUREMENT', 'Specify the angle or duration unit instead of count.');
+  }
   // Qualified metric quantities are allowed, but ambiguous ounces/gallons are
   // rejected even when the provider claims this is a dimensionless count.
   if (/^(oz|fl\.? oz|gal|ounces?|onças?|gallons?|galões|fluid ounces?)$/i.test(candidate.unit ?? '')) throw questionError('AMBIGUOUS_UNIT', 'Specify the measurement definition.');
