@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { candidateRequest } from '../db/generate-questions.mjs';
 import { duplicateLabel, reminderLine, reminderStrategy, reminderBytes } from '../db/lab-duplicate-reminders.mjs';
-import { advanceGeneration } from '../src/server/lab-generation.mjs';
+import { advanceGeneration, screenLabCandidate } from '../src/server/lab-generation.mjs';
 import { defaultLabConfig } from '../src/features/lab/config.mjs';
 import { reminderMetrics } from './lab-reminder-metrics.mjs';
 import seeds from '../db/seed/questions.json' with { type: 'json' };
@@ -35,20 +35,41 @@ it('uses bilingual subject, property and qualifiers without copying untrusted te
   assert.ok(Buffer.byteLength(reminderLine(['á'.repeat(60), 'b'.repeat(80)], 'pt-BR')) <= reminderBytes);
 });
 
-it('replays the first 53 successful responses with identical screening and only bounded prompt suffixes', async t => {
+it('rejects a historical angle encoded as a count but accepts degrees', () => {
+  const response = JSON.parse(manifest.packs[0].samples[2].response);
+  const angle = JSON.parse(response.output.at(-1).content[0].text).candidates[2];
+  const screen = unit => screenLabCandidate({ ...angle, unit }, [], { ...config, locale: 'en' });
+  assert.throws(() => screen('count'), { code: 'INVALID_MEASUREMENT' });
+  screen('degrees');
+});
+
+// Additional rejections relative to the immutable recorded batches.
+const changes = {
+  '0:2': { INVALID_MEASUREMENT: 1, AMBIGUOUS_WORDING: 1 },
+  '0:3': { INVALID_MEASUREMENT: 2 },
+  '2:4': { INVALID_MEASUREMENT: 1 },
+  '5:3': { INVALID_MEASUREMENT: 1 },
+};
+
+it('replays the first 53 successful responses with versioned screening and only bounded prompt suffixes', async t => {
   let triggered = 0, bytes = 0, max = 0, successes = 0;
   for (const [i, pack] of manifest.packs.slice(0, 10).entries()) {
     const existing = [...seeds, ...manifest.packs.slice(0,i)
       .filter(other => other.topic === pack.topic && other.arm === pack.arm)
       .flatMap(other => other.state.questions)];
     let state = initial();
-    for (const sample of pack.samples.slice(0, i === 9 ? 4 : undefined)) {
+    let saved = 0;
+    for (const [j, sample] of pack.samples.slice(0, i === 9 ? 4 : undefined).entries()) {
       if (sample.status !== 200) {
         state.attempts++;
         continue;
       }
       const response = JSON.parse(sample.response);
       const batch = JSON.parse(response.output.at(-1).content[0].text);
+      // Restore recorded context so a rejection cannot change later requests.
+      state.questions = pack.state.questions.slice(0, saved);
+      state.lastBatch = pack.samples[j - 1]?.batch;
+      saved += sample.batch.accepted;
       const previous = state;
       state = await advanceGeneration({ ...config, topic: pack.topic, locale: pack.locale },
         JSON.parse(JSON.stringify(state)), existing, async options => {
@@ -67,8 +88,14 @@ it('replays the first 53 successful responses with identical screening and only 
           }
           return batch;
         }, trace);
-      assert.deepEqual(state.lastBatch, sample.batch);
-      if (!sample.batch.reasons.DUPLICATE_QUESTION) assert.equal(state.reminder, '');
+      const expected = structuredClone(sample.batch);
+      for (const [reason, count] of Object.entries(changes[[i,j].join(':')] ?? {})) {
+        expected.accepted -= count;
+        expected.rejected += count;
+        expected.reasons[reason] = (expected.reasons[reason] ?? 0) + count;
+      }
+      assert.deepEqual(state.lastBatch, expected);
+      if (!state.lastBatch.reasons.DUPLICATE_QUESTION) assert.equal(state.reminder, '');
       if (i === 4 && sample === pack.samples[3]) assert.equal(state.reminder, '');
       successes++;
     }
